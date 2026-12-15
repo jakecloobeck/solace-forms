@@ -339,6 +339,8 @@ function emailText(){
     if (d.open.length) FL.push(['a', h+': '+d.open.length+' item(s) not marked Done or Not done']);
   });
   if ((n.dec||'').trim()) FL.push(['a','Decision needed (see below)']);
+  const DN = HOUSES.map(h => { const d = D[h]; if (!d.done.length) return null; const t = d.done.reduce((a,i)=>a+(costOf(i)||0),0); return '- '+h+': '+d.done.length+' done'+(t ? ', '+money(t) : '')+' ('+d.done.map(i => i.type==='order' ? i.what : (i.who||i.what)).join(', ')+')'; }).filter(Boolean);
+  out.push('','COMPLETED THIS WEEK', ...(DN.length ? DN : ['- Nothing marked done yet']));
   out.push('','FLAGGED THIS WEEK', ...(FL.length ? FL.map(f => '- '+(f[0]==='r'?'URGENT: ':'REVIEW: ')+f[1]) : ['- Nothing flagged']));
   HOUSES.forEach(h => {
     const d = D[h];
@@ -407,7 +409,12 @@ $('ics').onclick = () => {
   L.push('END:VCALENDAR');
   SolaceSave('Vendors Next Week '+ymd(addDays(wk,7))+'.ics', new Blob([L.map(fold).join('\r\n')+'\r\n'],{type:'text/calendar'}), 'ics').then(r => msg(r==='cancel' ? 'Not saved.' : 'Calendar file saved ('+nx.length+' vendor visits). Send it to security with Friday’s staff schedule.'));
 };
-$('pdf').onclick = async () => { let b; try { b = SolaceTextPdf('Weekly Project Review & Look-Ahead', range(wk), emailText().split('\n').slice(3, -3).join('\n'), line => /^- URGENT:/.test(line) ? [185,28,28] : /^- REVIEW:/.test(line) ? [180,95,0] : null); } catch(e){ return msg('The PDF tool is still loading. Check the internet connection and try again.', true); }
+$('pdf').onclick = async () => { let b; try { b = SolaceTextPdf('Weekly Project Review & Look-Ahead', range(wk), emailText().split('\n').slice(3, -3).join('\n'), (() => { let sec = ''; const G = [21,115,60]; return line => { const t = line.trim();
+      if (/^[A-Z][A-Z0-9 ()'’&/,.-]+$/.test(t) || /^===/.test(t)) { sec = t; return /^(COMPLETED|DONE) THIS WEEK$/.test(t) ? G : null; }
+      if (/^- URGENT:/.test(t)) return [185,28,28]; if (/^- REVIEW:/.test(t)) return [180,95,0];
+      if (t === '- Nothing flagged') return G;
+      if (/^(COMPLETED|DONE) THIS WEEK$/.test(sec) && (/^- /.test(t) && !/Nothing marked/.test(t) && t !== '- None' || /^Total this week/.test(t))) return G;
+      return null; }; })()); } catch(e){ return msg('The PDF tool is still loading. Check the internet connection and try again.', true); }
   msg(SolaceSaved(await SolaceSave('Weekly Project Review '+ymd(wk)+'.pdf', b, 'pdf'), 'PDF')); };
 $('files').onclick = async () => { const D = weekData(wk); const its = HOUSES.flatMap(h => D[h].done.concat(D[h].next)); let n=0;
   for (const i of its) for (const k of ['invoice','proposal']) if (i[k]) { const f = await fget(i.id+':'+k); if (f) { download(fileName(i,k), f.blob); n++; await new Promise(r=>setTimeout(r,400)); } }
