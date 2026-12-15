@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Solace Vendors and W-9s</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#F3F7FA,#0F1720);--card:light-dark(#FFFFFF,#16212C);--ink:light-dark(#22313F,#E6EDF3);--mut:light-dark(#5F6F7D,#9FB0BF);--line:light-dark(#DCE4EB,#2A3A49);--fld:light-dark(#FFFFFF,#1B2834);--acc:light-dark(#3C7DB4,#6AA8DD);--accbg:light-dark(#DCEAF5,#1D3A55);--accink:light-dark(#1F4F78,#B9D7F1);--flagbg:light-dark(#FBE8DF,#3A2418);--flagink:light-dark(#8A3F1E,#F2B59A);--okbg:light-dark(#E2F3EA,#173326);--okink:light-dark(#1E6B45,#8FD9B1)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+header,main{max-width:1080px;margin:0 auto;padding:0 20px}
+header{padding-top:28px}
+h1{font-weight:700;letter-spacing:-.01em;font-size:clamp(30px,5vw,44px);line-height:1.08;margin:0 0 6px}
+header p{margin:0;color:var(--mut);max-width:72ch}
+.who{display:inline-block;margin-top:10px;background:var(--accbg);color:var(--accink);border-radius:999px;padding:4px 12px;font-weight:600;font-size:14px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 4px}
+.tab{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:0 18px;min-height:44px;font:inherit;font-weight:600;cursor:pointer}
+.tab[aria-selected=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+h2{font-size:22px;margin:26px 0 8px}
+h3{font-size:16px;margin:18px 0 6px;color:var(--accink)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin-bottom:12px}
+form{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 14px}
+.span2{grid-column:span 2}.full{grid-column:1/-1}
+@media(max-width:760px){form{grid-template-columns:1fr 1fr}.span2{grid-column:1/-1}}
+label{display:block;font-weight:600;font-size:14px;margin-bottom:4px}
+input,select,textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--fld);border:1px solid var(--line);border-radius:10px;padding:9px 11px;min-height:44px}
+textarea{min-height:70px;resize:vertical}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:3px solid var(--accbg);outline-offset:0;border-color:var(--acc)}
+button{font:inherit;font-weight:600;font-size:15px;min-height:44px;padding:0 16px;border-radius:999px;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+button.go{background:var(--acc);border-color:var(--acc);color:#fff}
+button.sm{min-height:36px;padding:0 12px;font-size:14px}
+button.ok{background:var(--okbg);color:var(--okink);border-color:transparent}
+button.no{background:var(--flagbg);color:var(--flagink);border-color:transparent}
+.btns{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.nav{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:18px 0 6px}
+.wk{font-weight:700;font-size:22px;margin-right:auto}
+.item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:8px}
+.item .t{font-weight:700}
+.item .m{color:var(--mut);font-size:14px}
+.pill{display:inline-block;border-radius:999px;padding:1px 10px;font-size:12.5px;font-weight:600;margin-right:6px;background:var(--accbg);color:var(--accink)}
+.pill.rp{background:var(--fld);border:1px solid var(--line);color:var(--ink)}
+.pill.roll{background:var(--flagbg);color:var(--flagink)}
+.pill.done{background:var(--okbg);color:var(--okink)}
+.empty{color:var(--mut);font-size:15px;padding:6px 2px}
+#msg{font-weight:600;min-height:24px;margin:8px 0}#msg.err{color:var(--flagink)}
+.sum{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 6px}
+.sum span{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px 12px;font-size:14px}
+.sum .bad{background:var(--flagbg);color:var(--flagink);border-color:transparent}
+pre{white-space:pre-wrap;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;font:14px/1.5 ui-monospace,Menlo,monospace;max-height:420px;overflow:auto}
+.foot{color:var(--mut);font-size:14px;margin:34px 0 40px}
+[hidden]{display:none!important}
+
+fieldset{border:0;margin:0;padding:0}
+.sec{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin:12px 0}
+.sec h2{margin:0 0 10px;font-size:19px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px}
+@media(max-width:700px){.grid{grid-template-columns:1fr}}
+.rb{display:flex;flex-wrap:wrap;gap:6px}
+.rb label{margin:0;font-weight:500;font-size:14px}
+.rb input{position:absolute;opacity:0;width:1px;height:1px;min-height:0}
+.rb span{display:inline-flex;align-items:center;min-height:40px;padding:0 13px;border:1px solid var(--line);border-radius:999px;background:var(--fld);cursor:pointer}
+.rb input:checked+span{background:var(--accbg);color:var(--accink);border-color:var(--acc);font-weight:700}
+.rb input:focus-visible+span{outline:3px solid var(--accbg)}
+.hint{font-weight:400;color:var(--mut)}
+.rating{border-top:1px solid var(--line);padding-top:10px}
+.rating:first-of-type{border-top:0;padding-top:0}
+.list .item{grid-template-columns:minmax(0,1fr) auto}
+.page form{display:block}
+.page .sec{padding:20px 22px;margin:14px 0}
+.page .grid{gap:14px 18px;align-items:start}
+.page .grid>div>label:first-child{min-height:0}
+.page .nav{justify-content:flex-start}
+.page .nav .wk{margin-right:auto;font-size:22px;font-weight:700}
+.page .rating{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 20px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.page .rating:first-child{border-top:0;padding-top:4px}
+.page .rating>label{margin:0}
+.page .rating .hint{display:block;font-size:13px}
+.page .rb{gap:8px}
+.page .rb span{min-height:38px;white-space:nowrap}
+.page .out{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 22px;margin:14px 0}
+.page .out h3{margin:0 0 6px;font-size:15px}
+.page .out p{margin:0 0 14px}
+.page .out pre{margin:0;max-height:480px}
+.page .autobox{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.page .autohd{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mut);margin-bottom:10px}
+.page .autohd .sm{margin-left:auto}
+.page .tag{background:var(--accbg);color:var(--accink);font-weight:700;font-size:12px;border-radius:999px;padding:2px 9px}
+.page .g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 18px}
+.page .autonote{margin:8px 0 0;font-size:13px;color:var(--mut)}
+@media(max-width:700px){.page .g3{grid-template-columns:1fr}}
+.page .item.w-u{border-left:5px solid #b91c1c} .page .item.w-u .m{color:#b91c1c;font-weight:600}
+.page .item.w-n{border-left:5px solid #b45f00} .page .item.w-n .m{color:#b45f00;font-weight:600}
+.page .item.w-g{border-left:5px solid #2f7d4f}
+.page .rb input[value="Unsatisfactory"]:checked+span{background:#fde8e8;color:#b91c1c;border-color:#b91c1c}
+.page .rb input[value="Needs Improvement"]:checked+span{background:#fff1dc;color:#b45f00;border-color:#b45f00}
+.htag{display:inline-block;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:700;margin-right:8px;vertical-align:2px}
+.hs.bh,.hcol.bh{color:#0C447C}.hs.mb,.hcol.mb{color:#2a7bcf}
+.hs.bh .htag,.pill.bh{background:#E6F1FB;color:#0C447C}.hs.mb .htag,.pill.mb{background:#dcecfb;color:#185FA5}
+.sec.bh{border-left:5px solid #0C447C}.sec.mb{border-left:5px solid #378ADD}
+@media (prefers-color-scheme:dark){.hs.bh,.hcol.bh{color:#85B7EB}.hs.mb,.hcol.mb{color:#9fd0ff}}
+:root[data-theme=dark] .hs.bh{color:#85B7EB} :root[data-theme=dark] .hs.mb{color:#9fd0ff}
+.page .vrow .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.page .vc{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:2px 10px;font-size:13px;border:1px solid var(--line)}
+.page .vc b{font-weight:800}
+.page .vc.ok{background:#e6f4ea;color:#15733c;border-color:#b7dfc4} .page .vc.no{background:#fde8e8;color:#b91c1c;border-color:#f3c1c1}
+.page .vc.warn{background:#fff1dc;color:#b45f00;border-color:#f3d4a6} .page .vc.na{color:var(--mut)}
+.page .item.w-na{opacity:.75} .page .vrow .m{color:var(--mut)!important;font-weight:400!important}
+.page button.on{background:var(--accbg);color:var(--accink);border-color:var(--acc)}
+.page .btnrow{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}
+.page .btnrow button{flex:0 0 auto}
+@media(max-width:700px){.page .nav .wk{flex-basis:100%;margin-right:0} .page .rating{grid-template-columns:1fr} .page .sec,.page .out{padding:16px}}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+/* Solace shared helpers: save files (lets you pick a folder such as OneDrive) and turn an email into a PDF */
+window.SolaceSave = async function (name, blob, kind) {
+  const types = kind === 'pdf' ? [{ description: 'PDF', accept: { 'application/pdf': ['.pdf'] } }]
+    : kind === 'ics' ? [{ description: 'Calendar file', accept: { 'text/calendar': ['.ics'] } }]
+    : kind === 'json' ? [{ description: 'Backup', accept: { 'application/json': ['.json'] } }] : undefined;
+  if (window.showSaveFilePicker && kind) {
+    try {
+      const h = await window.showSaveFilePicker({ suggestedName: name, id: 'solace-' + kind, startIn: 'documents', types });
+      const w = await h.createWritable(); await w.write(blob); await w.close(); return 'saved';
+    } catch (e) { if (e && e.name === 'AbortError') return 'cancel'; }
+  }
+  const u = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = u; a.download = name;
+  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); return 'downloaded';
+};
+window.SolaceSaved = function (r, what) {
+  return r === 'saved' ? what + ' saved to the folder you picked.' : r === 'cancel' ? 'Not saved.' : what + ' downloaded to the Downloads folder.';
+};
+window.SolaceTextPdf = function (title, subtitle, text, colorOf) {
+  if (!window.jspdf) throw new Error('nopdf');
+  const doc = new window.jspdf.jsPDF({ unit: 'pt', format: 'letter' });
+  const W = 612, M = 54, B = 742; let y = 56;
+  const fix = s => String(s).replace(/[’‘]/g, "'").replace(/[“”]/g, '"').replace(/[–—]/g, '-').replace(/·/g, '-').replace(/…/g, '...').replace(/→/g, '->');
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(110);
+  doc.text('SOLACE MANAGEMENT, LLC  -  BEVERLY HILLS & MALIBU', M, y); y += 20;
+  doc.setTextColor(17); doc.setFont('helvetica', 'bold'); doc.setFontSize(16);
+  doc.splitTextToSize(fix(title), W - M * 2).forEach(l => { doc.text(l, M, y); y += 19; });
+  if (subtitle) { doc.setFont('helvetica', 'normal'); doc.setFontSize(10); doc.setTextColor(90); doc.text(fix(subtitle), M, y); y += 8; }
+  doc.setDrawColor(60); doc.setLineWidth(1); doc.line(M, y, W - M, y); y += 18;
+  fix(text).split('\n').forEach(line => {
+    const head = /^===/.test(line) || (/^[A-Z0-9 ()'&/,.-]{4,}$/.test(line.trim()) && line.trim() === line.trim().toUpperCase() && /[A-Z]/.test(line));
+    const t = line.replace(/^=== | ===$/g, '');
+    doc.setFont('helvetica', head ? 'bold' : 'normal'); doc.setFontSize(head ? (line.startsWith('===') ? 12 : 10) : 10); doc.setTextColor(head ? 17 : 40);
+    const cc = colorOf && colorOf(line); if (cc) { doc.setTextColor(...cc); if (!head) doc.setFont('helvetica', 'bold'); }
+    if (head && line.startsWith('===')) y += 4;
+    const ind = /^\s+/.test(line) ? 14 : 0;
+    const parts = t.trim() ? doc.splitTextToSize(t.trim(), W - M * 2 - ind) : [''];
+    parts.forEach(p => { if (y > B) { doc.addPage(); y = 56; } doc.text(p, M + ind, y); y += t.trim() ? 13.5 : 7; });
+  });
+  const n = doc.getNumberOfPages();
+  for (let i = 1; i <= n; i++) { doc.setPage(i); doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(130); doc.text('Solace Management  -  Confidential', M, 770); doc.text(i + ' / ' + n, W - M, 770, { align: 'right' }); }
+  return doc.output('blob');
+};
+window.SolaceSecurity = {
+  get() { try { const s = JSON.parse(localStorage.getItem('solace-staff-schedule:settings/recipients') || 'null'); return (s && s.security) || localStorage.getItem('solace-security-email') || ''; } catch (e) { return ''; } },
+  set(v) { try { localStorage.setItem('solace-security-email', v); const s = JSON.parse(localStorage.getItem('solace-staff-schedule:settings/recipients') || '{}') || {}; s.security = v; localStorage.setItem('solace-staff-schedule:settings/recipients', JSON.stringify(s)); } catch (e) {} }
+};
+
+</script>
+</head>
+<body class="page">
+<header>
+  <h1>Vendors and W-9s</h1>
+  <p>Every vendor’s W-9, insurance certificate and compliance certificate at a glance. Tap Request Missing Docs to email the vendor; Jake is copied and their reply saves to his OneDrive. New vendor? Fill in the form at the bottom and send it to Jake. Nothing on this page saves to this computer.</p>
+  <div class="who">House Manager · Documents go to Jake’s OneDrive, never this computer</div>
+</header>
+<main>
+<div id="msg" role="status"></div>
+
+<div class="nav"><div class="wk">Vendor Documents</div><input id="q" placeholder="Search vendors" style="max-width:240px"></div>
+<div class="btns" style="margin:4px 0 6px"><button type="button" class="sm on" data-f="all">All</button><button type="button" class="sm" data-f="need">Needs something</button><button type="button" class="sm" data-f="ok">Complete</button></div>
+<div class="sum" id="sum"></div>
+<p class="hint" style="margin:6px 0 10px">Status as of Dec 15, 2026. Insurance turns red on its expiration date. Never save vendor documents to this computer: forward the vendor’s email to Jake instead.</p>
+<div id="vlist" class="list"></div>
+<div class="sec" style="margin-top:28px"><h2>Add a New Vendor</h2><form id="f" onsubmit="return false"><div class="grid">
+  <div class="full"><label for="co">Company name</label><input id="co" placeholder="As it appears on their W-9"></div>
+  <div><label for="tr">Trade</label><input id="tr" placeholder="Plumbing, electrical, landscaping"></div>
+  <div><label for="hs">House</label><select id="hs"><option>Beverly Hills</option><option>Malibu</option><option>Both houses</option></select></div>
+  <div><label for="cn">Contact name</label><input id="cn"></div>
+  <div><label for="ph">Phone</label><input id="ph" type="tel"></div>
+  <div><label for="em">Email</label><input id="em" type="email"></div>
+  <div><label for="ad">Business address</label><input id="ad"></div>
+  <div class="full"><label for="sc">Work they will do</label><textarea id="sc"></textarea></div>
+  <div class="full"><label>Documents received <span class="hint">(the vendor sends these to Jake; don’t download them here)</span></label><div id="docs"></div></div>
+  <div><label for="ce">Insurance expires <span class="hint">(from the certificate)</span></label><input id="ce" type="date"></div>
+  <div><label for="by">Submitted by</label><input id="by" placeholder="House Manager"></div>
+  <div class="full btns"><button type="button" class="go" id="send">Send to Jake</button><button type="button" id="req">Request Documents From Vendor</button><button type="button" id="clr">Clear</button></div>
+</div></form></div>
+<p class="foot">Solace Management · Beverly Hills (1014 N. Roxbury Drive) and Malibu (26814 Malibu Cove Colony). Drafts save in this browser on this computer.</p>
+</main>
+<script>
+(() => {
+const $ = id => document.getElementById(id);
+const pad = n => String(n).padStart(2,'0');
+const ymd = d => d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const monday = d => { const x = new Date(d); x.setHours(0,0,0,0); x.setDate(x.getDate()-((x.getDay()+6)%7)); return x; };
+const addDays = (d,n) => { const x = new Date(d); x.setDate(x.getDate()+n); return x; };
+const range = w => { const e = addDays(w,6), o = {month:'short',day:'numeric'}; return w.toLocaleDateString('en-US',o)+' to '+e.toLocaleDateString('en-US',o)+', '+e.getFullYear(); };
+function msg(t,e){ $('msg').textContent = t; $('msg').className = e ? 'err' : ''; window.scrollTo({top:0,behavior:'smooth'}); }
+function el(tag, props, ...kids){ const e = document.createElement(tag); for (const k in props||{}){ if (k==='text') e.textContent = props[k]; else if (k.startsWith('on')) e[k] = props[k]; else e.setAttribute(k, props[k]); } e.append(...kids.filter(x=>x!=null)); return e; }
+const val = id => { const e = $(id); if (!e) { const r = document.querySelector('input[name="'+id+'"]:checked'); return r ? r.value : ''; } return (e.value||'').trim(); }
+function openMail(to, subject, body){ location.href = 'mailto:'+to.join(',')+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body); }
+function radios(name, opts){ return el('div',{class:'rb',role:'radiogroup'}, ...opts.map(o => el('label',null, el('input',{type:'radio',name,value:o}), el('span',{text:o})))); }
+
+window.__go = u => { location.href = u; };
+const V = [{"n": "Architechtural Leather Works", "t": "Leather / upholstery", "req": true, "w9": true, "coi": true, "coiReq": true, "exp": "2025-01-27", "vc": false}, {"n": "Audio Command Systems", "t": "Audio-visual", "req": true, "w9": true, "coi": true, "coiReq": true, "exp": "2025-08-14", "vc": false}, {"n": "Bartender W-9", "t": "Event bartenders (individuals)", "req": true, "w9": true, "coi": false, "coiReq": false, "exp": "", "vc": false}, {"n": "Best Equipment Services", "t": "Equipment repair", "req": true, "w9": true, "coi": true, "coiReq": true, "exp": "2025-05-25", "vc": false}, {"n": "Beverly Packing", "t": "", "req": true, "w9": true, "coi": true, "coiReq": true, "exp": "2026-02-23", "vc": true}, {"n": "CG Tile", "t": "Tile", "req": true, "w9": true, "coi": true, "coiReq": true, "exp": "2026-05-08", "vc": false}, {"n": "COAT", "t": "", "req": true, "w9": false, "coi": false, "coiReq": true, "exp": "", "vc": false}, {"n": "CODE3 Water (Fire Pump)", "t": "Fire pump", "req": true, "w9": false, "coi": false, "coiReq": true, "exp": "", "vc": false}, {"n": "Carpetcraft", "t": "Carpet", "req": true, "w9": false, "coi": false, "coiReq": true, "exp": "", "vc": false}, {"n": "Cellar Masters", "t": "Wine cellar", "req": true, "w9": false, "coi": true, "coiReq": true, "exp": "2025-06-10", "vc": false}, {"n": "Cintas Fire", "t": "Fire extinguishers", "req": true, "w9": false, "coi": false, "coiReq": true, "exp": "", "vc": false}, {"n": "Cintas First Aid", "t": "First aid supplies", "req": true, "w9": false, "coi": false, "coiReq": true, "exp": "", "vc": false}, {"n": "Collicutt", "t": "", "req": true, "w9": true, "coi": true, "coiReq": true, "exp": "2026-10-01", "vc": false}, {"n": "DR Teak", "t": "", "req": true, "w9": true, "coi": true, "coiReq": true, "exp": "2026-04-17", "vc": true}, {"n": "Delta Fire", "t": "Fire sprinklers", "req": true, "w9": true, "coi": true, "coiReq": true, "exp": "2025-07-01", "vc": false}, {"n": "Diamond Landscaping", "t": "Landscaping", "req": true, "w9": true, "coi": true, "coiReq": true, "exp": "2026-02-05", "vc": true}, {"n": "Dumbellman", "t": "", "req": true, "w9": true, "coi": false, "coiReq": true, "exp": "", "vc": false}, {"n": "Embers West", "t": "", "req": true, "w9": true, "coi": true, "coiReq": true, "exp": "2026-07-26", "vc": false}, {"n": "Envoy", "t": "Visitor check-in software", "req": false, "w9": false, "coi": false, "coiReq": false, "exp": "", "vc": false}, {"n": "G D & I", "t": "", "req": true, "w9": true, "coi": true, "coiReq": true, "exp": "2025-09-21", "vc": true}, {"n": "GLK", "t": "", "req": true, "w9": true, "coi": true, "coiReq": true, "exp": "2025-08-08", "vc": false}, {"n": "Gates & Garage Doors Express", "t": "Gates and garage doors", "req": true, "w9": true, "coi": true, "coiReq": true, "exp": "2026-03-07", "vc": false}, {"n": "General Plating", "t": "Metal plating", "req": true, "w9": true, "coi": false, "coiReq": true, "exp": "", "vc": false}, {"n": "Guided Elevators", "t": "Elevator", "req": true, "w9": false, "coi": true, "coiReq": true, "exp": "2025-04-01", "vc": true}, {"n": "Gusto", "t": "Payroll", "req": false, "w9": false, "coi": true, "coiReq": false, "exp": "2026-01-16", "vc": false}, {"n": "JB Pools", "t": "Pool and fountain", "req": true, "w9": false, "coi": false, "coiReq": true, "exp": "", "vc": false}, {"n": "James Perse", "t": "Retail", "req": false, "w9": false, "coi": false, "coiReq": false, "exp": "", "vc": false}, {"n": "LA Knife Sharpening", "t": "Knife sharpening", "req": true, "w9": true, "coi": false, "coiReq": true, "exp": "", "vc": false}, {"n": "LA Metal Inc", "t": "Metal fabrication", "req": true, "w9": false, "coi": false, "coiReq": true, "exp": "", "vc": false}, {"n": "MJC Roofing", "t": "Roofing", "req": true, "w9": true, "coi": true, "coiReq": true, "exp": "", "vc": true}, {"n": "Manny's Exterminators", "t": "Pest control", "req": true, "w9": true, "coi": true, "coiReq": true, "exp": "2025-06-07", "vc": false}, {"n": "Nimmo", "t": "Interior design", "req": true, "w9": false, "coi": false, "coiReq": true, "exp": "", "vc": false}, {"n": "PG Fabricators", "t": "Fabrication", "req": true, "w9": true, "coi": false, "coiReq": true, "exp": "", "vc": false}, {"n": "PSLA", "t": "Security systems", "req": true, "w9": true, "coi": true, "coiReq": true, "exp": "2026-01-15", "vc": false}, {"n": "Pacific Coast Plumbing", "t": "Plumbing", "req": true, "w9": true, "coi": true, "coiReq": true, "exp": "2025-06-14", "vc": true}, {"n": "Patriot Portable Restrooms LA", "t": "Portable restrooms", "req": true, "w9": false, "coi": true, "coiReq": true, "exp": "2026-05-19", "vc": false}, {"n": "Powerfull Electric inc", "t": "Electrical", "req": true, "w9": true, "coi": true, "coiReq": true, "exp": "2025-11-20", "vc": true}, {"n": "Pro Home Solutions", "t": "", "req": true, "w9": true, "coi": true, "coiReq": true, "exp": "2026-07-07", "vc": false}, {"n": "PuroServe", "t": "", "req": true, "w9": true, "coi": true, "coiReq": true, "exp": "2026-01-01", "vc": false}, {"n": "R&N Finishers", "t": "Finishing", "req": true, "w9": true, "coi": false, "coiReq": true, "exp": "", "vc": false}, {"n": "SGC", "t": "Construction", "req": true, "w9": true, "coi": true, "coiReq": true, "exp": "2025-08-20", "vc": true}, {"n": "Saferoom", "t": "", "req": true, "w9": true, "coi": true, "coiReq": true, "exp": "2026-03-16", "vc": false}, {"n": "Service Genius", "t": "", "req": true, "w9": true, "coi": true, "coiReq": true, "exp": "2026-03-14", "vc": true}, {"n": "SoCal Gas", "t": "Gas utility", "req": false, "w9": false, "coi": false, "coiReq": false, "exp": "", "vc": false}, {"n": "Spectrum", "t": "Internet / TV", "req": false, "w9": false, "coi": false, "coiReq": false, "exp": "", "vc": false}, {"n": "Stoneland", "t": "Stone", "req": true, "w9": true, "coi": false, "coiReq": true, "exp": "", "vc": false}, {"n": "TOTO", "t": "Plumbing fixtures", "req": true, "w9": true, "coi": true, "coiReq": true, "exp": "2026-01-01", "vc": false}, {"n": "TRU Architect", "t": "Architect", "req": true, "w9": true, "coi": false, "coiReq": true, "exp": "", "vc": false}, {"n": "Town & Country", "t": "", "req": true, "w9": true, "coi": false, "coiReq": true, "exp": "", "vc": false}, {"n": "VeriScan", "t": "", "req": true, "w9": false, "coi": false, "coiReq": true, "exp": "", "vc": false}, {"n": "Victor's Cleaners", "t": "Dry cleaning", "req": true, "w9": true, "coi": true, "coiReq": true, "exp": "2026-09-21", "vc": false}, {"n": "Wally's Catering", "t": "Catering", "req": true, "w9": false, "coi": false, "coiReq": true, "exp": "", "vc": false}];
+const JAKE = 'jake@clooco.com';
+const DOCS = ['W-9','Certificate of insurance (COI)','Vendor compliance certificate (VCPC)','Background checks','Service contract or proposal'];
+const today = new Date(); today.setHours(0,0,0,0);
+const fmt = s => { const [y,m,d] = s.split('-').map(Number); return new Date(y,m-1,d).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}); };
+const ins = v => { if (!v.coiReq) return ['na','Not needed']; if (!v.coi) return ['no','Missing']; if (!v.exp) return ['warn','Check date'];
+  const [y,m,d] = v.exp.split('-').map(Number); const e = new Date(y,m-1,d); const days = (e - today)/864e5;
+  return days < 0 ? ['no','Expired ' + fmt(v.exp)] : days <= 30 ? ['warn','Expires ' + fmt(v.exp)] : ['ok','Until ' + fmt(v.exp)]; };
+const missing = v => { if (!v.req) return []; const m = []; if (!v.w9) m.push('W-9'); const i = ins(v)[0]; if (i === 'no' || i === 'warn') m.push(v.coi ? 'updated certificate of insurance' : 'certificate of insurance'); if (!v.vc && v.coiReq) m.push('vendor compliance certificate (VCPC)'); return m; };
+const chip = (cls, label, txt) => el('span',{class:'vc ' + cls}, el('b',{text: cls === 'ok' ? '✓' : cls === 'na' ? '–' : cls === 'warn' ? '!' : '✕'}), ' ' + label + (txt ? ': ' + txt : ''));
+let filt = 'all';
+function reqMail(name, list){
+  const body = ['Hello,','','We are updating our vendor files for Solace Management (Beverly Hills and Malibu). Please send the following:','', ...list.map(x => '- ' + x),'',
+    'The certificate of insurance should list Solace Management, LLC as certificate holder.','',
+    'Please reply all to this email and keep the subject line as is, so it reaches the right file.','','Thank you,', $('by') && $('by').value.trim() || 'House Manager', 'Solace Management, LLC'].join('\n');
+  window.__go('mailto:?cc=' + JAKE + '&subject=' + encodeURIComponent('[Solace] Vendor Documents: ' + name) + '&body=' + encodeURIComponent(body));
+  msg('Email opened. Add the vendor’s email in the To line. Jake is copied, and their reply saves to OneDrive automatically.');
+}
+function render(){
+  const q = $('q').value.trim().toLowerCase(); const box = $('vlist'); box.replaceChildren();
+  let need = 0, done = 0;
+  V.forEach(v => { const m = missing(v); if (v.req) (m.length ? need++ : done++);
+    if (q && !(v.n + ' ' + v.t).toLowerCase().includes(q)) return;
+    if (filt === 'need' && !m.length) return; if (filt === 'ok' && (m.length || !v.req)) return;
+    const [ic, it] = ins(v);
+    box.append(el('div',{class:'item vrow ' + (!v.req ? 'w-na' : m.length ? (ic === 'no' || !v.w9 ? 'w-u' : 'w-n') : 'w-g')},
+      el('div',null, el('div',{class:'t',text:v.n}), el('div',{class:'m',text: (v.t || 'Trade not set') + (v.req ? '' : ' · W-9 and insurance not needed')}),
+        el('div',{class:'chips'}, chip(v.w9 ? 'ok' : v.req ? 'no' : 'na','W-9'), chip(ic,'Insurance',it), v.coiReq ? chip(v.vc ? 'ok' : 'no','Compliance cert') : null)),
+      m.length ? el('div',{class:'btns'}, el('button',{class:'sm',type:'button',text:'Request Missing Docs',onclick:() => reqMail(v.n, m)})) : el('div')));
+  });
+  $('sum').replaceChildren(el('span',{class:'bad',text: need + ' need something'}), el('span',{text: done + ' complete'}), el('span',{text: V.length + ' vendors'}));
+}
+document.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { filt = b.dataset.f; document.querySelectorAll('[data-f]').forEach(x => x.classList.toggle('on', x === b)); render(); });
+$('q').oninput = render;
+$('docs').append(el('div',null, ...DOCS.map((t,k) => el('label',{class:'rb',style:'display:flex;gap:8px;align-items:center;font-weight:500;margin:4px 0'}, el('input',{type:'checkbox',id:'d'+k,style:'position:static;opacity:1;width:20px;height:20px;min-height:0'}), t))));
+$('send').onclick = () => { const co = val('co'); if (!co) return msg('Enter the company name.', true);
+  const got = DOCS.filter((t,k) => $('d'+k).checked), miss = DOCS.filter((t,k) => !$('d'+k).checked);
+  const L = ['Hi Jake,','','New vendor for Solace Management:','','VENDOR','- Company: ' + co,'- Trade: ' + (val('tr') || '-'),'- House: ' + val('hs'),'- Work: ' + (val('sc') || '-'),'',
+    'CONTACT','- Name: ' + (val('cn') || '-'),'- Phone: ' + (val('ph') || '-'),'- Email: ' + (val('em') || '-'),'- Address: ' + (val('ad') || '-'),'',
+    'DOCUMENTS RECEIVED', ...(got.length ? got.map(x => '- ' + x) : ['- None yet']),'', 'STILL NEEDED', ...(miss.length ? miss.map(x => '- ' + x) : ['- Nothing, all received']),
+    '', '- Insurance expires: ' + (val('ce') ? fmt(val('ce')) : 'not entered'),'','Thank you,', val('by') || 'House Manager'];
+  openMail([JAKE], '[Solace] New Vendor: ' + co, L.join('\n'));
+  msg('Email opened to Jake. Then tap Request Documents From Vendor for anything still needed.'); };
+$('req').onclick = () => { const co = val('co'); if (!co) return msg('Enter the company name.', true);
+  const miss = DOCS.filter((t,k) => !$('d'+k).checked && k < 4); if (!miss.length) return msg('All documents are checked as received.');
+  reqMail(co, miss.map(x => x.replace(' (COI)','').replace(' (VCPC)',' (VCPC)'))); };
+$('clr').onclick = () => { $('f').reset(); msg(''); };
+render();
+
+})();
+</script>
+</body>
+</html>
