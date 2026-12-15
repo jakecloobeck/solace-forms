@@ -68,6 +68,25 @@ fieldset{border:0;margin:0;padding:0}
 .rating{border-top:1px solid var(--line);padding-top:10px}
 .rating:first-of-type{border-top:0;padding-top:0}
 .list .item{grid-template-columns:minmax(0,1fr) auto}
+.page form{display:block}
+.page .sec{padding:20px 22px;margin:14px 0}
+.page .grid{gap:14px 18px;align-items:start}
+.page .grid>div>label:first-child{min-height:0}
+.page .nav{justify-content:flex-start}
+.page .nav .wk{margin-right:auto;font-size:22px;font-weight:700}
+.page .rating{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 20px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.page .rating:first-child{border-top:0;padding-top:4px}
+.page .rating>label{margin:0}
+.page .rating .hint{display:block;font-size:13px}
+.page .rb{gap:8px}
+.page .rb span{min-height:38px;white-space:nowrap}
+.page .out{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 22px;margin:14px 0}
+.page .out h3{margin:0 0 6px;font-size:15px}
+.page .out p{margin:0 0 14px}
+.page .out pre{margin:0;max-height:480px}
+.page .btnrow{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}
+.page .btnrow button{flex:0 0 auto}
+@media(max-width:700px){.page .nav .wk{flex-basis:100%;margin-right:0} .page .rating{grid-template-columns:1fr} .page .sec,.page .out{padding:16px}}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script>
@@ -119,7 +138,7 @@ window.SolaceSecurity = {
 
 </script>
 </head>
-<body>
+<body class="page">
 <header>
   <h1>Guests & Events</h1>
   <p>Add guests staying, events and meetings at either house. Each one gets an event brief email to Jake, SJC and security, a calendar file, and a PDF. Tick off each lead’s checklist as it gets done and send the brief again if anything changes.</p>

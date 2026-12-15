@@ -68,6 +68,25 @@ fieldset{border:0;margin:0;padding:0}
 .rating{border-top:1px solid var(--line);padding-top:10px}
 .rating:first-of-type{border-top:0;padding-top:0}
 .list .item{grid-template-columns:minmax(0,1fr) auto}
+.page form{display:block}
+.page .sec{padding:20px 22px;margin:14px 0}
+.page .grid{gap:14px 18px;align-items:start}
+.page .grid>div>label:first-child{min-height:0}
+.page .nav{justify-content:flex-start}
+.page .nav .wk{margin-right:auto;font-size:22px;font-weight:700}
+.page .rating{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 20px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.page .rating:first-child{border-top:0;padding-top:4px}
+.page .rating>label{margin:0}
+.page .rating .hint{display:block;font-size:13px}
+.page .rb{gap:8px}
+.page .rb span{min-height:38px;white-space:nowrap}
+.page .out{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 22px;margin:14px 0}
+.page .out h3{margin:0 0 6px;font-size:15px}
+.page .out p{margin:0 0 14px}
+.page .out pre{margin:0;max-height:480px}
+.page .btnrow{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}
+.page .btnrow button{flex:0 0 auto}
+@media(max-width:700px){.page .nav .wk{flex-basis:100%;margin-right:0} .page .rating{grid-template-columns:1fr} .page .sec,.page .out{padding:16px}}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script>
@@ -119,7 +138,7 @@ window.SolaceSecurity = {
 
 </script>
 </head>
-<body>
+<body class="page">
 <header>
   <h1>Security Weekly</h1>
   <p>Fill this in on Friday. Blank boxes go in as "None." Then tap Open the Email: it opens already written to Jake and SJC, with the subject and dates filled in. Just check it and send.</p>
@@ -151,11 +170,11 @@ window.SolaceSecurity = {
 <div class="sec"><h2>Both Houses</h2><div class="grid">
   <div class="full"><label for="b_next">Next week: guests, events or travel that affect coverage <span class="hint">(blank = None)</span></label><textarea id="b_next"></textarea></div>
   <div class="full"><label for="b_dec">Decisions needed from Jake or SJC <span class="hint">(blank = None)</span></label><textarea id="b_dec"></textarea></div>
-  <div><label for="b_name">Your name</label><input id="b_name" placeholder="L4S supervisor"></div>
+  <div class="full"><label for="b_name">Your name</label><input id="b_name" placeholder="L4S supervisor"></div>
 </div></div>
-<div class="btns" style="margin:14px 0"><button type="button" class="go" id="send">Open the Email (Jake &amp; SJC)</button><button type="button" id="pdf">Save as PDF</button><button type="button" id="copy">Copy the Text</button><button type="button" id="clear">Clear This Week</button></div>
-<h3>Subject</h3><p id="subj" style="margin:0 0 8px"></p>
-<h3>Preview</h3><pre id="pv"></pre>
+<div class="btns btnrow"><button type="button" class="go" id="send">Open the Email (Jake &amp; SJC)</button><button type="button" id="pdf">Save as PDF</button><button type="button" id="copy">Copy the Text</button><button type="button" id="clear">Clear This Week</button></div>
+<div class="out"><h3>Subject</h3><p id="subj"></p>
+<h3>Preview</h3><pre id="pv"></pre></div>
 </form>
 <p class="foot">Solace Management · Roxbury (1014 N. Roxbury Drive) and Malibu (26814 Malibu Cove Colony). Drafts save in this browser on this computer.</p>
 </main>

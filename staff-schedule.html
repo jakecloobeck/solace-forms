@@ -13,18 +13,18 @@
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style>
+@media(max-width:700px){.nav .wk{flex-basis:100%;margin-right:0}}</style>
 </head>
 <body>
 <style>
-header,main{max-width:1320px;margin:0 auto;padding:0 20px}
+header,main{max-width:1080px;margin:0 auto;padding:0 20px}
 header{border-top:10px solid var(--ink);padding-top:22px}
 h1{font-stretch:112%;font-weight:800;font-size:clamp(32px,6vw,48px);line-height:1.05;margin:0 0 6px}
 header p{margin:0;color:var(--mut);max-width:72ch}
 .who{display:inline-block;margin-top:10px;font-size:14px;font-weight:700;border:2px solid var(--red);color:var(--red);padding:3px 10px;border-radius:3px}
 </style>
 <header>
-  <h1>Weekly staff schedule</h1>
+  <h1>Weekly Staff Schedule</h1>
   <p>Who is on duty, at which house, every shift. Fill it in by Friday for the next week, log any approved time off below, then send it to the calendar so Jake, SJC and security know who is on and who is off. Highlighted means a Main Floor or Upstairs shift has nobody, someone is booked twice in one day, or someone is over 5 days.</p>
   <div class="who">House Manager fills it in · Sent to Jake, SJC and Security · Saves on this computer</div>
 </header>
@@ -36,11 +36,11 @@ button{font:inherit;font-weight:700;font-size:15px;min-height:44px;padding:0 16p
 button.go{background:var(--red);border-color:var(--red);color:#fff}
 button:focus-visible,select:focus,input:focus{outline:3px solid var(--red);outline-offset:1px}
 .scroll{overflow-x:auto}
-table{border-collapse:collapse;width:100%;min-width:1180px}
+table{border-collapse:collapse;width:100%;min-width:0;table-layout:fixed}td select,td input{padding-left:8px;padding-right:4px;font-size:14px}th{font-size:12px!important;padding:8px 5px!important}td{padding:5px 3px!important}
 th{background:var(--ink);color:var(--bg);font-size:13px;text-align:left;padding:8px;font-weight:700}
 th small{display:block;font-weight:400;opacity:.75}
 td{border-bottom:1px solid var(--line);padding:6px;vertical-align:top}
-td.day{font-weight:800;white-space:nowrap;width:92px}
+td.day{font-weight:800;white-space:nowrap;width:64px}th:first-child{width:64px}
 td.day span{display:block;font-weight:400;color:var(--mut);font-size:13px}
 select,input{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--fld);border:1px solid var(--line);border-radius:4px;padding:8px;min-height:44px}
 td.gap select{border:2px solid var(--red);background:var(--redbg)}
@@ -221,7 +221,7 @@ function build() {
   const head = el('tr', null, el('th', {text:'Day'}), ...COLS.map(c => el('th', null, c[1] + ' ' + c[2], el('small', {text:hm(c[4]) + '–' + hm(c[5])}))), el('th', {text:'Off / notes'}));
   const body = DAYS.map((d,i) => el('tr', null,
     el('td', {class:'day'}, d, el('span', {id:'dl'+i})),
-    ...COLS.map(c => { const k = 'd'+i+'_'+c[0]; const s = el('select', {id:k, 'aria-label': d + ' ' + c[1] + ' ' + c[2]}, el('option', {value:'', text:'—'}), ...EMP.map(n => el('option', {text:n})), el('option', {value:'__other', text:'Other / agency...'}));
+    ...COLS.map(c => { const k = 'd'+i+'_'+c[0]; const s = el('select', {id:k, 'aria-label': d + ' ' + c[1] + ' ' + c[2]}, el('option', {value:'', text:'—'}), ...EMP.map(n => el('option', {value:n, text:(n.match(/"([^"]+)"/)||[0,n.split(' ')[0]])[1].replace(/^Angie$/,'Angie')})), el('option', {value:'__other', text:'Other / agency...'}));
       s.onchange = () => { if (s.value === '__other') { const o = s.dataset.other || ''; s.value = o; showOther(s, k); return; } write('cells', k, s.value); };
       return el('td', {id:'c'+k}, s); }),
     el('td', null, (() => { const t = el('input', {id:'off'+i, placeholder:'e.g. Vilma off', 'aria-label': d + ' off or notes'}); let tm; t.oninput = () => { clearTimeout(tm); tm = setTimeout(() => write('off', 'd'+i, t.value.trim()), 700); }; return t; })())));
