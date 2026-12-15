@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Solace Security Weekly</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#F3F7FA,#0F1720);--card:light-dark(#FFFFFF,#16212C);--ink:light-dark(#22313F,#E6EDF3);--mut:light-dark(#5F6F7D,#9FB0BF);--line:light-dark(#DCE4EB,#2A3A49);--fld:light-dark(#FFFFFF,#1B2834);--acc:light-dark(#3C7DB4,#6AA8DD);--accbg:light-dark(#DCEAF5,#1D3A55);--accink:light-dark(#1F4F78,#B9D7F1);--flagbg:light-dark(#FBE8DF,#3A2418);--flagink:light-dark(#8A3F1E,#F2B59A);--okbg:light-dark(#E2F3EA,#173326);--okink:light-dark(#1E6B45,#8FD9B1)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+header,main{max-width:1080px;margin:0 auto;padding:0 20px}
+header{padding-top:28px}
+h1{font-weight:700;letter-spacing:-.01em;font-size:clamp(30px,5vw,44px);line-height:1.08;margin:0 0 6px}
+header p{margin:0;color:var(--mut);max-width:72ch}
+.who{display:inline-block;margin-top:10px;background:var(--accbg);color:var(--accink);border-radius:999px;padding:4px 12px;font-weight:600;font-size:14px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 4px}
+.tab{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:0 18px;min-height:44px;font:inherit;font-weight:600;cursor:pointer}
+.tab[aria-selected=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+h2{font-size:22px;margin:26px 0 8px}
+h3{font-size:16px;margin:18px 0 6px;color:var(--accink)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin-bottom:12px}
+form{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 14px}
+.span2{grid-column:span 2}.full{grid-column:1/-1}
+@media(max-width:760px){form{grid-template-columns:1fr 1fr}.span2{grid-column:1/-1}}
+label{display:block;font-weight:600;font-size:14px;margin-bottom:4px}
+input,select,textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--fld);border:1px solid var(--line);border-radius:10px;padding:9px 11px;min-height:44px}
+textarea{min-height:70px;resize:vertical}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:3px solid var(--accbg);outline-offset:0;border-color:var(--acc)}
+button{font:inherit;font-weight:600;font-size:15px;min-height:44px;padding:0 16px;border-radius:999px;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+button.go{background:var(--acc);border-color:var(--acc);color:#fff}
+button.sm{min-height:36px;padding:0 12px;font-size:14px}
+button.ok{background:var(--okbg);color:var(--okink);border-color:transparent}
+button.no{background:var(--flagbg);color:var(--flagink);border-color:transparent}
+.btns{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.nav{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:18px 0 6px}
+.wk{font-weight:700;font-size:22px;margin-right:auto}
+.item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:8px}
+.item .t{font-weight:700}
+.item .m{color:var(--mut);font-size:14px}
+.pill{display:inline-block;border-radius:999px;padding:1px 10px;font-size:12.5px;font-weight:600;margin-right:6px;background:var(--accbg);color:var(--accink)}
+.pill.rp{background:var(--fld);border:1px solid var(--line);color:var(--ink)}
+.pill.roll{background:var(--flagbg);color:var(--flagink)}
+.pill.done{background:var(--okbg);color:var(--okink)}
+.fbtn{display:inline-flex;align-items:center}.cost{width:110px;min-height:36px;padding:5px 9px;font-size:14px}
+.empty{color:var(--mut);font-size:15px;padding:6px 2px}
+#msg{font-weight:600;min-height:24px;margin:8px 0}#msg.err{color:var(--flagink)}
+.sum{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 6px}
+.sum span{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px 12px;font-size:14px}
+.sum .bad{background:var(--flagbg);color:var(--flagink);border-color:transparent}
+pre{white-space:pre-wrap;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;font:14px/1.5 ui-monospace,Menlo,monospace;max-height:420px;overflow:auto}
+.foot{color:var(--mut);font-size:14px;margin:34px 0 40px}
+[hidden]{display:none!important}
+
+fieldset{border:0;margin:0;padding:0}
+.sec{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin:12px 0}
+.sec h2{margin:0 0 10px;font-size:19px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px}
+@media(max-width:700px){.grid{grid-template-columns:1fr}}
+.rb{display:flex;flex-wrap:wrap;gap:6px}
+.rb label{margin:0;font-weight:500;font-size:14px}
+.rb input{position:absolute;opacity:0;width:1px;height:1px;min-height:0}
+.rb span{display:inline-flex;align-items:center;min-height:40px;padding:0 13px;border:1px solid var(--line);border-radius:999px;background:var(--fld);cursor:pointer}
+.rb input:checked+span{background:var(--accbg);color:var(--accink);border-color:var(--acc);font-weight:700}
+.rb input:focus-visible+span{outline:3px solid var(--accbg)}
+.hint{font-weight:400;color:var(--mut)}
+.rating{border-top:1px solid var(--line);padding-top:10px}
+.rating:first-of-type{border-top:0;padding-top:0}
+.list .item{grid-template-columns:minmax(0,1fr) auto}
+</style>
+</head>
+<body>
+<header>
+  <h1>Security Weekly</h1>
+  <p>Fill this in on Friday. Blank boxes go in as "None." Then tap Open the Email: it opens already written to Jake and SJC, with the subject and dates filled in. Just check it and send.</p>
+  <div class="who">Lions 4 Security supervisor · To Jake and SJC every Friday by 5 PM</div>
+</header>
+<main>
+<div id="msg" role="status"></div>
+
+<div class="nav"><div class="wk" id="wk">Week</div><button type="button" id="prev">← Prev</button><button type="button" id="now">This week</button><button type="button" id="next">Next →</button></div>
+<form id="f" onsubmit="return false">
+<div class="sec"><h2>Roxbury</h2><div class="grid">
+  <div class="full"><label for="r_inc">Incidents <span class="hint">(what happened, when, how it was handled, CCTV saved?) Leave blank for None.</span></label><textarea id="r_inc"></textarea></div>
+  <div><label for="r_rounds">Rounds done per shift</label><input id="r_rounds" inputmode="numeric" placeholder="e.g. 4"></div>
+  <div><label for="r_found">Anything found on rounds <span class="hint">(blank = None)</span></label><input id="r_found" placeholder="Unsecured doors, water, power, persons"></div>
+  <div><label for="r_env">Envoy check-ins this week</label><input id="r_env" inputmode="numeric"></div>
+  <div><label for="r_unusual">Anything unusual at the gate <span class="hint">(blank = None)</span></label><input id="r_unusual"></div>
+  <div><label>Vendors matched the vendor calendar?</label><div id="r_vend_box"></div></div>
+  <div><label for="r_vend_n">If no, details</label><input id="r_vend_n"></div>
+  <div><label for="r_id">ID photos approved by the House Manager or SJC <span class="hint">(blank = None)</span></label><input id="r_id"></div>
+  <div><label for="r_usps">USPS emails sent to Jake</label><input id="r_usps" inputmode="numeric"></div>
+  <div><label for="r_pkg">Packages logged in the thread</label><input id="r_pkg" inputmode="numeric"></div>
+  <div><label>Cameras, gates, alarms, generator, server room</label><div id="r_sys_box"></div></div>
+  <div class="full"><label for="r_sys_n">If issues, details</label><input id="r_sys_n"></div>
+  <div class="full"><label for="r_wo">Work orders sent to the House Manager <span class="hint">(blank = None)</span></label><textarea id="r_wo"></textarea></div>
+</div></div>
+<div class="sec"><h2>Malibu</h2><div class="grid">
+  <div class="full"><label for="m_all">Incidents, visitors, systems <span class="hint">(blank = Not covered by L4S)</span></label><textarea id="m_all"></textarea></div>
+</div></div>
+<div class="sec"><h2>Both Houses</h2><div class="grid">
+  <div class="full"><label for="b_next">Next week: guests, events or travel that affect coverage <span class="hint">(blank = None)</span></label><textarea id="b_next"></textarea></div>
+  <div class="full"><label for="b_dec">Decisions needed from Jake or SJC <span class="hint">(blank = None)</span></label><textarea id="b_dec"></textarea></div>
+  <div><label for="b_name">Your name</label><input id="b_name" placeholder="L4S supervisor"></div>
+</div></div>
+<div class="btns" style="margin:14px 0"><button type="button" class="go" id="send">Open the Email (Jake &amp; SJC)</button><button type="button" id="copy">Copy the Text</button><button type="button" id="clear">Clear This Week</button></div>
+<h3>Subject</h3><p id="subj" style="margin:0 0 8px"></p>
+<h3>Preview</h3><pre id="pv"></pre>
+</form>
+<p class="foot">Solace Management · Roxbury (1014 N. Roxbury Drive) and Malibu (26814 Malibu Cove Colony). Drafts save in this browser on this computer.</p>
+</main>
+<script>
+(() => {
+const $ = id => document.getElementById(id);
+const pad = n => String(n).padStart(2,'0');
+const ymd = d => d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const monday = d => { const x = new Date(d); x.setHours(0,0,0,0); x.setDate(x.getDate()-((x.getDay()+6)%7)); return x; };
+const addDays = (d,n) => { const x = new Date(d); x.setDate(x.getDate()+n); return x; };
+const range = w => { const e = addDays(w,6), o = {month:'short',day:'numeric'}; return w.toLocaleDateString('en-US',o)+' to '+e.toLocaleDateString('en-US',o)+', '+e.getFullYear(); };
+function msg(t,e){ $('msg').textContent = t; $('msg').className = e ? 'err' : ''; window.scrollTo({top:0,behavior:'smooth'}); }
+function el(tag, props, ...kids){ const e = document.createElement(tag); for (const k in props||{}){ if (k==='text') e.textContent = props[k]; else if (k.startsWith('on')) e[k] = props[k]; else e.setAttribute(k, props[k]); } e.append(...kids.filter(x=>x!=null)); return e; }
+const val = id => { const e = $(id); if (!e) { const r = document.querySelector('input[name="'+id+'"]:checked'); return r ? r.value : ''; } return (e.value||'').trim(); }
+function openMail(to, subject, body){ location.href = 'mailto:'+to.join(',')+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body); }
+function radios(name, opts){ return el('div',{class:'rb',role:'radiogroup'}, ...opts.map(o => el('label',null, el('input',{type:'radio',name,value:o}), el('span',{text:o})))); }
+
+const TO = ['jake@clooco.com','sjc@clooco.com'];
+const IDS = ['r_inc','r_rounds','r_found','r_env','r_unusual','r_vend','r_vend_n','r_id','r_usps','r_pkg','r_sys','r_sys_n','r_wo','m_all','b_next','b_dec','b_name'];
+$('r_vend_box').append(radios('r_vend',['Yes','No']));
+$('r_sys_box').append(radios('r_sys',['All working','Issues']));
+let wk = monday(new Date());
+const KEY = () => 'solace-security-weekly:' + ymd(wk);
+function store(){ const d = {}; IDS.forEach(i => d[i] = val(i)); try { localStorage.setItem(KEY(), JSON.stringify(d)); localStorage.setItem('solace-security-name', d.b_name); } catch(e){} }
+function restore(){ let d = {}; try { d = JSON.parse(localStorage.getItem(KEY())) || {}; } catch(e){}
+  IDS.forEach(i => { const e = $(i); if (e) e.value = d[i] || ''; else document.querySelectorAll('input[name="'+i+'"]').forEach(r => r.checked = r.value === d[i]); });
+  if (!$('b_name').value) $('b_name').value = localStorage.getItem('solace-security-name') || ''; }
+const or = (v, d) => v || d;
+const subject = () => 'Security Weekly (Roxbury and Malibu) - ' + range(wk);
+function body(){
+  const L = ['Hi Jake and SJC,','','Here is this week’s security update from Lions 4 Security for ' + range(wk) + '.','','=== ROXBURY ===','',
+    'INCIDENTS','- ' + or(val('r_inc'),'None'),'',
+    'ROUNDS AND LOCK-UP','- Rounds per shift: ' + or(val('r_rounds'),'[not entered]'),'- Anything found: ' + or(val('r_found'),'None'),'',
+    'ACCESS AND VISITORS','- Envoy check-ins: ' + or(val('r_env'),'[not entered]'),'- Anything unusual: ' + or(val('r_unusual'),'None'),
+    '- Vendors matched the vendor calendar: ' + or(val('r_vend'),'[not entered]') + (val('r_vend')==='No' && val('r_vend_n') ? ' - ' + val('r_vend_n') : ''),
+    '- ID photos approved by the House Manager or SJC: ' + or(val('r_id'),'None'),'',
+    'MAIL AND PACKAGES','- USPS emails sent to Jake: ' + or(val('r_usps'),'0'),'- Packages logged in the thread: ' + or(val('r_pkg'),'0'),'',
+    'SYSTEMS','- Cameras, gates, alarms, generator, server room: ' + or(val('r_sys'),'[not entered]') + (val('r_sys')==='Issues' && val('r_sys_n') ? ' - ' + val('r_sys_n') : ''),'',
+    'WORK ORDERS SENT TO THE HOUSE MANAGER','- ' + or(val('r_wo'),'None'),'',
+    '=== MALIBU ===','- ' + or(val('m_all'),'Not covered by L4S'),'',
+    '=== BOTH HOUSES ===','','NEXT WEEK','- ' + or(val('b_next'),'None'),'','DECISIONS NEEDED','- ' + or(val('b_dec'),'None'),'',
+    'Thank you,', or(val('b_name'),'L4S Supervisor')];
+  return L.join('\n');
+}
+function render(){ $('wk').textContent = range(wk); $('subj').textContent = subject(); $('pv').textContent = body(); }
+document.addEventListener('input', () => { store(); render(); }); document.addEventListener('change', () => { store(); render(); });
+const go = n => { wk = addDays(wk, 7*n); restore(); render(); msg(''); };
+$('prev').onclick = () => go(-1); $('next').onclick = () => go(1); $('now').onclick = () => { wk = monday(new Date()); restore(); render(); msg(''); };
+$('send').onclick = () => { const miss = ['r_rounds','r_env','r_vend','r_sys'].filter(i => !val(i)); openMail(TO, subject(), body()); msg(miss.length ? 'Email opened. Some numbers were left blank; they show as [not entered].' : 'Email opened. Check it and send.', !!miss.length); };
+$('copy').onclick = async () => { try { await navigator.clipboard.writeText(body()); msg('Copied.'); } catch(e){ msg('Couldn’t copy. Select the preview and copy it.', true); } };
+let armed = false; $('clear').onclick = () => { if (!armed) { armed = true; $('clear').textContent = 'Tap again to clear'; setTimeout(() => { armed = false; $('clear').textContent = 'Clear This Week'; }, 4000); return; } armed = false; $('clear').textContent = 'Clear This Week'; try { localStorage.removeItem(KEY()); } catch(e){} restore(); render(); msg('Cleared.'); };
+restore(); render();
+
+})();
+</script>
+</body>
+</html>

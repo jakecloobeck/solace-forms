@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Solace Weekly Project Review</title>
+<meta name="description" content="Vendor visits and repairs for Roxbury and Malibu, rolled up into the weekly project review and next week's look-ahead.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#F3F7FA,#0F1720);--card:light-dark(#FFFFFF,#16212C);--ink:light-dark(#22313F,#E6EDF3);--mut:light-dark(#5F6F7D,#9FB0BF);--line:light-dark(#DCE4EB,#2A3A49);--fld:light-dark(#FFFFFF,#1B2834);--acc:light-dark(#3C7DB4,#6AA8DD);--accbg:light-dark(#DCEAF5,#1D3A55);--accink:light-dark(#1F4F78,#B9D7F1);--flagbg:light-dark(#FBE8DF,#3A2418);--flagink:light-dark(#8A3F1E,#F2B59A);--okbg:light-dark(#E2F3EA,#173326);--okink:light-dark(#1E6B45,#8FD9B1)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+header,main{max-width:1080px;margin:0 auto;padding:0 20px}
+header{padding-top:28px}
+h1{font-weight:700;letter-spacing:-.01em;font-size:clamp(30px,5vw,44px);line-height:1.08;margin:0 0 6px}
+header p{margin:0;color:var(--mut);max-width:72ch}
+.who{display:inline-block;margin-top:10px;background:var(--accbg);color:var(--accink);border-radius:999px;padding:4px 12px;font-weight:600;font-size:14px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 4px}
+.tab{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:0 18px;min-height:44px;font:inherit;font-weight:600;cursor:pointer}
+.tab[aria-selected=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+h2{font-size:22px;margin:26px 0 8px}
+h3{font-size:16px;margin:18px 0 6px;color:var(--accink)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin-bottom:12px}
+form{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 14px}
+.span2{grid-column:span 2}.full{grid-column:1/-1}
+@media(max-width:760px){form{grid-template-columns:1fr 1fr}.span2{grid-column:1/-1}}
+label{display:block;font-weight:600;font-size:14px;margin-bottom:4px}
+input,select,textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--fld);border:1px solid var(--line);border-radius:10px;padding:9px 11px;min-height:44px}
+textarea{min-height:70px;resize:vertical}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:3px solid var(--accbg);outline-offset:0;border-color:var(--acc)}
+button{font:inherit;font-weight:600;font-size:15px;min-height:44px;padding:0 16px;border-radius:999px;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+button.go{background:var(--acc);border-color:var(--acc);color:#fff}
+button.sm{min-height:36px;padding:0 12px;font-size:14px}
+button.ok{background:var(--okbg);color:var(--okink);border-color:transparent}
+button.no{background:var(--flagbg);color:var(--flagink);border-color:transparent}
+.btns{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.nav{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:18px 0 6px}
+.wk{font-weight:700;font-size:22px;margin-right:auto}
+.item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:8px}
+.item .t{font-weight:700}
+.item .m{color:var(--mut);font-size:14px}
+.pill{display:inline-block;border-radius:999px;padding:1px 10px;font-size:12.5px;font-weight:600;margin-right:6px;background:var(--accbg);color:var(--accink)}
+.pill.rp{background:var(--fld);border:1px solid var(--line);color:var(--ink)}
+.pill.roll{background:var(--flagbg);color:var(--flagink)}
+.pill.done{background:var(--okbg);color:var(--okink)}
+.fbtn{display:inline-flex;align-items:center}.cost{width:110px;min-height:36px;padding:5px 9px;font-size:14px}
+.empty{color:var(--mut);font-size:15px;padding:6px 2px}
+#msg{font-weight:600;min-height:24px;margin:8px 0}#msg.err{color:var(--flagink)}
+.sum{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 6px}
+.sum span{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px 12px;font-size:14px}
+.sum .bad{background:var(--flagbg);color:var(--flagink);border-color:transparent}
+pre{white-space:pre-wrap;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;font:14px/1.5 ui-monospace,Menlo,monospace;max-height:420px;overflow:auto}
+.foot{color:var(--mut);font-size:14px;margin:34px 0 40px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <h1>Weekly Project Review</h1>
+  <p>Add every vendor visit and repair here as it comes up, with the contact, the cost and the proposal or invoice. On Friday, mark each one Done or Not done. Done items go into this week's review. Not done items move to next week automatically. Then send the email: it writes itself.</p>
+  <div class="who">House Manager · Sent to Jake, SJC and Elias every Friday by 5 PM · Saves on this computer</div>
+</header>
+<main>
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" id="t-week" aria-selected="true">This Week</button>
+    <button class="tab" role="tab" id="t-add" aria-selected="false">Add Vendor Visit or Repair</button>
+    <button class="tab" role="tab" id="t-send" aria-selected="false">Send the Review</button>
+  </div>
+  <div id="msg" role="status"></div>
+
+  <!-- WEEK -->
+  <section id="p-week">
+    <div class="nav">
+      <div class="wk" id="wk">Week of</div>
+      <button type="button" id="prev" aria-label="Previous week">← Prev</button>
+      <button type="button" id="now">This week</button>
+      <button type="button" id="next" aria-label="Next week">Next →</button>
+    </div>
+    <div class="sum" id="sum"></div>
+    <h2>Roxbury</h2><div id="w-Roxbury"></div>
+    <h2>Malibu</h2><div id="w-Malibu"></div>
+    <h2>Next Week's Look-Ahead</h2><div id="ahead"></div>
+  </section>
+
+  <!-- ADD -->
+  <section id="p-add" hidden>
+    <h2>Add a Vendor Visit or Repair</h2>
+    <div class="card">
+      <form id="f">
+        <div><label for="f_type">Type</label><select id="f_type"><option value="vendor">Vendor visit</option><option value="repair">Repair</option></select></div>
+        <div><label for="f_house">House</label><select id="f_house"><option>Roxbury</option><option>Malibu</option></select></div>
+        <div><label for="f_date">Date</label><input id="f_date" type="date" required></div>
+        <div><label for="f_time">Arrival time <span style="font-weight:400;color:var(--mut)">(optional)</span></label><input id="f_time" type="time"></div>
+        <div class="span2"><label for="f_who" id="l_who">Vendor</label><input id="f_who" required placeholder="e.g. JB Pools"></div>
+        <div class="span2"><label for="f_what" id="l_what">Work being done</label><input id="f_what" required placeholder="e.g. Weekly pool service"></div>
+        <div class="span2"><label for="f_where">Where <span style="font-weight:400;color:var(--mut)">(room or area, optional)</span></label><input id="f_where" placeholder="e.g. Backyard, Master bath"></div>
+        <div><label for="f_contact">Contact person</label><input id="f_contact" placeholder="Name"></div>
+        <div><label for="f_phone">Contact phone</label><input id="f_phone" type="tel" placeholder="(310) 000-0000"></div>
+        <div class="span2"><label for="f_email">Contact email</label><input id="f_email" type="email" placeholder="name@vendor.com"></div>
+        <div><label for="f_cost">Quoted cost</label><input id="f_cost" inputmode="decimal" placeholder="$ from the proposal"></div>
+        <div><label for="f_final">Final cost</label><input id="f_final" inputmode="decimal" placeholder="$ from the invoice"></div>
+        <div class="span2"><label for="f_prop">Proposal or quote <span style="font-weight:400;color:var(--mut)">(PDF or photo)</span></label><input id="f_prop" type="file" accept=".pdf,image/*,.doc,.docx"></div>
+        <div class="span2"><label for="f_inv">Invoice <span style="font-weight:400;color:var(--mut)">(add now or later)</span></label><input id="f_inv" type="file" accept=".pdf,image/*,.doc,.docx"></div>
+        <div><label for="f_paper">Paperwork</label><select id="f_paper"><option value="">On file / not needed</option><option>COI needed</option><option>W-9 needed</option><option>COI and W-9 needed</option></select></div>
+        <div class="full btns"><button type="submit" class="go">Add It</button><span style="color:var(--mut);font-size:14px">It shows up in the week of that date.</span></div>
+      </form>
+    </div>
+    <h3>Everything open</h3>
+    <div id="open"></div>
+  </section>
+
+  <!-- SEND -->
+  <section id="p-send" hidden>
+    <div class="nav"><div class="wk" id="wk2">Week of</div></div>
+    <div class="card">
+      <form id="g" onsubmit="return false">
+        <div class="full"><label for="g_dec">Decisions needed <span style="font-weight:400;color:var(--mut)">(what needs Jake or SJC to approve, with cost)</span></label><textarea id="g_dec" placeholder="Write None if none"></textarea></div>
+        <div class="full"><label for="g_note">Anything else <span style="font-weight:400;color:var(--mut)">(optional)</span></label><textarea id="g_note"></textarea></div>
+      </form>
+    </div>
+    <div class="btns" style="margin:10px 0">
+      <button type="button" class="go" id="mail">Open the Email</button>
+      <button type="button" id="copy">Copy the Text</button>
+      <button type="button" id="ics">Calendar File for Next Week's Vendors</button>
+      <button type="button" id="files">Download This Week's Proposals and Invoices</button>
+    </div>
+    <p id="att" style="color:var(--mut);font-size:14px;margin:4px 0"></p>
+    <h3>Preview</h3>
+    <p style="margin:0 0 6px;font-size:14px"><b>Subject:</b> <span id="subj"></span></p>
+    <pre id="pv"></pre>
+  </section>
+
+  <div class="btns" style="margin-top:30px">
+    <button type="button" class="sm" id="backup">Download Backup</button>
+    <label class="sm" style="margin:0"><span class="tab" style="display:inline-flex;align-items:center;min-height:36px;font-size:14px">Restore Backup</span><input type="file" id="restore" accept=".json" hidden></label>
+  </div>
+  <p class="foot">Solace Management · Roxbury (1014 N. Roxbury Drive) and Malibu (26814 Malibu Cove Colony). Everything saves in this browser on this computer, so always use the same computer. Download a backup once a month.</p>
+</main>
+
+<script>
+(() => {
+const KEY = 'solace-project-review-v1';
+const TO = ['jake@clooco.com','sjc@clooco.com','edabaie@dabaiekelley.com'];
+const ADDR = {Roxbury:'1014 N. Roxbury Drive, Beverly Hills, CA 90210', Malibu:'26814 Malibu Cove Colony, Malibu, CA 90265'};
+const HOUSES = ['Roxbury','Malibu'];
+const $ = id => document.getElementById(id);
+const pad = n => String(n).padStart(2,'0');
+const ymd = d => d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse = s => { const [y,m,d] = s.split('-').map(Number); return new Date(y,m-1,d); };
+const monday = d => { const x = new Date(d); x.setHours(0,0,0,0); x.setDate(x.getDate()-((x.getDay()+6)%7)); return x; };
+const addDays = (d,n) => { const x = new Date(d); x.setDate(x.getDate()+n); return x; };
+const fmt = s => parse(s).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
+const t12 = t => { if (!t) return ''; const [H,M] = t.split(':').map(Number); return ((H+11)%12+1)+(M?':'+pad(M):'')+(H<12?'am':'pm'); };
+let S = load(), wk = monday(new Date());
+/* proposals and invoices are kept in this browser's file storage */
+const DBN='solace-project-files';
+const idb = () => new Promise((res,rej)=>{ const r=indexedDB.open(DBN,1); r.onupgradeneeded=()=>r.result.createObjectStore('f'); r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error); });
+const fput = async (k,v) => { const d=await idb(); return new Promise((res,rej)=>{ const t=d.transaction('f','readwrite'); t.objectStore('f').put(v,k); t.oncomplete=res; t.onerror=()=>rej(t.error); }); };
+const fget = async k => { const d=await idb(); return new Promise((res,rej)=>{ const r=d.transaction('f').objectStore('f').get(k); r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error); }); };
+const fdel = async k => { const d=await idb(); return new Promise(res=>{ const t=d.transaction('f','readwrite'); t.objectStore('f').delete(k); t.oncomplete=res; t.onerror=res; }); };
+const fall = async () => { const d=await idb(); return new Promise((res,rej)=>{ const out={}; const r=d.transaction('f').objectStore('f').openCursor(); r.onsuccess=()=>{ const c=r.result; if(c){ out[c.key]=c.value; c.continue(); } else res(out); }; r.onerror=()=>rej(r.error); }); };
+const num = v => { const n = parseFloat(String(v||'').replace(/[^0-9.]/g,'')); return isNaN(n) ? null : n; };
+const money = n => '$' + n.toLocaleString('en-US',{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2});
+const range = w => { const e = addDays(w,6), o = {month:'short',day:'numeric'}; return w.toLocaleDateString('en-US',o)+' to '+e.toLocaleDateString('en-US',o)+', '+e.getFullYear(); };
+const costOf = i => num(i.final) ?? num(i.cost);
+async function attach(i, kind, file){ if (!file) return; if (file.size > 25e6) return msg('That file is over 25 MB. Save a smaller PDF.', true);
+  await fput(i.id+':'+kind, {name:file.name, type:file.type, blob:file}); i[kind] = file.name; save(); render(); msg((kind==='invoice'?'Invoice':'Proposal')+' attached to '+label(i)+'.'); }
+async function openFile(i, kind){ const f = await fget(i.id+':'+kind); if (!f) return msg('That file isn’t on this computer.', true); download(f.name, f.blob); }
+const fileName = (i,kind) => (kind==='invoice'?'Invoice':'Proposal')+' - '+(i.who||i.what)+' - '+i.date+'.'+((i[kind]||'').split('.').pop()||'pdf');
+
+function load(){ try { return JSON.parse(localStorage.getItem(KEY)) || {items:[], notes:{}}; } catch(e){ return {items:[], notes:{}}; } }
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){ msg('Couldn’t save in this browser.', true); } }
+function msg(t,e){ $('msg').textContent = t; $('msg').className = e ? 'err' : ''; }
+const inWeek = (s,w) => { const d = parse(s); return d >= w && d < addDays(w,7); };
+const wkey = w => ymd(w);
+const label = i => i.type === 'vendor' ? i.who : i.what;
+const sub = i => i.type === 'vendor' ? i.what : (i.who ? 'Vendor: ' + i.who : 'No vendor yet');
+
+function el(tag, props, ...kids){ const e = document.createElement(tag); for (const k in props||{}){ if (k==='text') e.textContent = props[k]; else if (k.startsWith('on')) e[k] = props[k]; else e.setAttribute(k, props[k]); } e.append(...kids.filter(x=>x!=null)); return e; }
+
+function row(i, withActions){
+  const pills = [el('span',{class:'pill'+(i.type==='repair'?' rp':''),text:i.type==='vendor'?'Vendor':'Repair'})];
+  if (i.rolled) pills.push(el('span',{class:'pill roll',text:'Rolled '+i.rolled+'×'}));
+  if (i.status==='done') pills.push(el('span',{class:'pill done',text:'Done'}));
+  if (i.paper) pills.push(el('span',{class:'pill roll',text:i.paper}));
+  const meta = [fmt(i.date)+(i.time?' · '+t12(i.time):''), i.where, sub(i)].filter(Boolean).join(' · ');
+  const contact = [i.contact, i.phone, i.email].filter(Boolean).join(' · ');
+  const costs = [num(i.cost)!=null?'Quote '+money(num(i.cost)):null, num(i.final)!=null?'Final '+money(num(i.final)):null].filter(Boolean).join(' · ');
+  const files = el('div',{class:'btns',style:'margin-top:6px'});
+  ['proposal','invoice'].forEach(k => {
+    if (i[k]) files.append(el('button',{class:'sm',type:'button',text:(k==='invoice'?'Invoice':'Proposal')+' ↓',title:i[k],onclick:()=>openFile(i,k)}));
+    else { const inp = el('input',{type:'file',accept:'.pdf,image/*,.doc,.docx',hidden:''}); inp.onchange=()=>attach(i,k,inp.files[0]);
+      files.append(el('label',{class:'fbtn'}, el('span',{class:'tab',style:'display:inline-flex;align-items:center;min-height:36px;font-size:14px;cursor:pointer',text:'+ '+(k==='invoice'?'Invoice':'Proposal')}), inp)); }
+  });
+  const fin = el('input',{class:'cost',inputmode:'decimal',placeholder:'Final $','aria-label':'Final cost for '+label(i),value:i.final||''});
+  fin.onchange = () => { i.final = fin.value.trim(); save(); render(); };
+  files.append(fin);
+  const left = el('div',null, el('div',null,...pills), el('div',{class:'t',text:label(i)}), el('div',{class:'m',text:meta}), contact?el('div',{class:'m',text:'Contact: '+contact}):null, costs?el('div',{class:'m',text:costs}):null, files);
+  const right = el('div',{class:'btns'});
+  if (withActions){
+    if (i.status==='done') right.append(el('button',{class:'sm',type:'button',text:'Undo',onclick:()=>{ i.status='open'; delete i.doneOn; save(); render(); }}));
+    else right.append(
+      el('button',{class:'sm ok',type:'button',text:'Done',onclick:()=>{ i.status='done'; i.doneOn=ymd(new Date()); save(); render(); msg('Marked done. It goes in this week’s review.'); }}),
+      el('button',{class:'sm no',type:'button',text:'Not done → next week',onclick:()=>{ (i.rolledFrom=i.rolledFrom||[]).push(wkey(monday(parse(i.date)))); i.date=ymd(addDays(parse(i.date),7)); i.rolled=(i.rolled||0)+1; save(); render(); msg('Moved to next week. It will show as rolling over in this week’s review.'); }}));
+  }
+  right.append(el('button',{class:'sm',type:'button',text:'Delete','aria-label':'Delete '+label(i),onclick:()=>{ if (!confirmDel(i)) return; S.items=S.items.filter(x=>x!==i); save(); fdel(i.id+':proposal'); fdel(i.id+':invoice'); render(); }}));
+  return el('div',{class:'item'}, left, right);
+}
+let armed=null;
+function confirmDel(i){ if (armed===i){ armed=null; return true; } armed=i; msg('Tap Delete again to remove “'+label(i)+'”.'); setTimeout(()=>{ if(armed===i) armed=null; },4000); return false; }
+
+function weekData(w){
+  const k = wkey(w), nw = addDays(w,7);
+  const R = {};
+  HOUSES.forEach(h => {
+    const mine = S.items.filter(i => i.house===h);
+    R[h] = {
+      done: mine.filter(i => i.status==='done' && inWeek(i.date,w)),
+      open: mine.filter(i => i.status!=='done' && inWeek(i.date,w)),
+      rolled: mine.filter(i => (i.rolledFrom||[]).includes(k)),
+      next: mine.filter(i => i.status!=='done' && inWeek(i.date,nw)),
+      paper: mine.filter(i => i.paper && i.status!=='done' && (inWeek(i.date,w) || inWeek(i.date,nw)))
+    };
+  });
+  return R;
+}
+
+function render(){
+  const txt = 'Week of ' + wk.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});
+  $('wk').textContent = txt; $('wk2').textContent = txt;
+  const D = weekData(wk); let open=0, done=0, rolled=0;
+  HOUSES.forEach(h => {
+    const box = $('w-'+h); box.replaceChildren();
+    const list = S.items.filter(i => i.house===h && inWeek(i.date,wk)).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+    if (!list.length) box.append(el('div',{class:'empty',text:'Nothing scheduled at '+h+' this week.'}));
+    list.forEach(i => box.append(row(i,true)));
+    D[h].rolled.forEach(i => box.append(el('div',{class:'empty',text:'Moved to next week: '+label(i)+' ('+sub(i)+')'})));
+    open+=D[h].open.length; done+=D[h].done.length; rolled+=D[h].rolled.length;
+  });
+  $('sum').replaceChildren(el('span',{text:done+' done'}), el('span',{class:open?'bad':'',text:open+' still to mark'}), el('span',{text:rolled+' moved to next week'}));
+  const ah = $('ahead'); ah.replaceChildren();
+  const nx = S.items.filter(i => i.status!=='done' && inWeek(i.date,addDays(wk,7))).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+  if (!nx.length) ah.append(el('div',{class:'empty',text:'Nothing booked for next week yet.'}));
+  nx.forEach(i => ah.append(row(i,false)));
+  const op = $('open'); op.replaceChildren();
+  const all = S.items.filter(i => i.status!=='done').sort((a,b)=>a.date.localeCompare(b.date));
+  if (!all.length) op.append(el('div',{class:'empty',text:'Nothing open.'}));
+  all.forEach(i => op.append(row(i,false)));
+  const n = S.notes[wkey(wk)] || {};
+  if (document.activeElement!==$('g_dec')) $('g_dec').value = n.dec || '';
+  if (document.activeElement!==$('g_note')) $('g_note').value = n.note || '';
+  $('pv').textContent = emailText();
+  $('subj').textContent = 'Weekly Project Review and Next Week’s Look-Ahead (Roxbury and Malibu) - ' + range(wk);
+  const D2 = weekData(wk); const nf = HOUSES.flatMap(h => D2[h].done.concat(D2[h].next)).reduce((a,i)=>a+(i.invoice?1:0)+(i.proposal?1:0),0);
+  $('att').textContent = nf ? nf+' proposal/invoice file(s) for this review. Download them and attach them to the email.' : '';
+}
+
+function line(i, kind){
+  const q = num(i.cost), f = num(i.final);
+  const c = (f!=null ? ' - '+money(f)+(q!=null && q!==f ? ' (quoted '+money(q)+')' : '') : q!=null ? ' - quoted '+money(q) : '')
+    + ([i.contact,i.phone].filter(Boolean).length ? '\n    Contact: '+[i.contact,i.phone,i.email].filter(Boolean).join(', ') : '')
+    + ((i.proposal||i.invoice) ? '\n    Attached: '+[i.invoice?'invoice':null,i.proposal?'proposal':null].filter(Boolean).join(' and ') : '');
+  if (i.type==='vendor') {
+    if (kind==='next') return '- '+i.who+' - '+fmt(i.date)+(i.time?' '+t12(i.time):'')+' - '+i.what+(i.where?' ('+i.where+')':'')+(q!=null?' - quoted '+money(q):'');
+    if (kind==='rolled') return '- '+i.who+' - '+i.what+' - not finished, moved to '+fmt(i.date)+(i.rolled>=2?' (rolled '+i.rolled+' weeks)':'');
+    return '- '+i.who+' - '+fmt(i.date)+' - '+i.what+(i.where?' ('+i.where+')':'')+c;
+  }
+  const who = i.who ? ' - '+i.who : '';
+  if (kind==='next') return '- Repair: '+i.what+(i.where?' ('+i.where+')':'')+who+' - '+fmt(i.date)+(q!=null?' - quoted '+money(q):'');
+  if (kind==='rolled') return '- Repair: '+i.what+(i.where?' ('+i.where+')':'')+who+' - not finished, moved to '+fmt(i.date)+(i.rolled>=2?' (rolled '+i.rolled+' weeks)':'');
+  return '- Repair: '+i.what+(i.where?' ('+i.where+')':'')+who+c;
+}
+function emailText(){
+  const D = weekData(wk), n = S.notes[wkey(wk)] || {};
+  const wkTxt = wk.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});
+  const out = ['Hi Jake, SJC and Elias,','','Here is the weekly project review for '+range(wk)+': every vendor and repair at each house, what got done, what is moving to next week, and next week’s look-ahead.'];
+  HOUSES.forEach(h => {
+    const d = D[h];
+    const rolled = d.rolled.slice().sort((a,b)=>(b.rolled||0)-(a.rolled||0));
+    const tot = d.done.reduce((a,i)=>a+(costOf(i)||0),0), nxt = d.next.reduce((a,i)=>a+(num(i.cost)||0),0);
+    out.push('','=== '+h.toUpperCase()+' ===','','DONE THIS WEEK', ...(d.done.length ? d.done.map(i=>line(i)) : ['- None']));
+    if (tot) out.push('Total this week: '+money(tot));
+    out.push('','NOT FINISHED (MOVED TO NEXT WEEK)', ...(rolled.length ? rolled.map(i=>line(i,'rolled')) : ['- None']));
+    if (d.open.length) out.push('','NOT MARKED YET', ...d.open.map(i=>line(i)));
+    out.push('','NEXT WEEK’S LOOK-AHEAD', ...(d.next.length ? d.next.map(i=>line(i,'next')) : ['- Nothing booked yet']));
+    if (nxt) out.push('Quoted for next week: '+money(nxt));
+    if (d.paper.length) out.push('','PAPERWORK', ...d.paper.map(i=>'- '+(i.who||i.what)+': '+i.paper));
+  });
+  const att = HOUSES.flatMap(h => D[h].done.concat(D[h].next)).filter(i => i.invoice||i.proposal);
+  out.push('','=== DECISIONS NEEDED ===', (n.dec||'').trim() || 'None');
+  if (att.length) out.push('','=== ATTACHED ===', ...att.flatMap(i => [i.invoice?'- '+fileName(i,'invoice'):null, i.proposal?'- '+fileName(i,'proposal'):null].filter(Boolean)));
+  if ((n.note||'').trim()) out.push('','=== OTHER ===', n.note.trim());
+  out.push('','Thank you,','House Manager');
+  return out.join('\n');
+}
+
+['g_dec','g_note'].forEach(id => $(id).oninput = () => { const k = wkey(wk); S.notes[k] = S.notes[k] || {}; S.notes[k][id==='g_dec'?'dec':'note'] = $(id).value; save(); $('pv').textContent = emailText(); });
+
+$('f_type').onchange = () => { const v = $('f_type').value==='vendor'; $('l_who').textContent = v ? 'Vendor' : 'Vendor (if one is booked)'; $('f_who').required = v; $('f_who').placeholder = v ? 'e.g. JB Pools' : 'Leave blank if not booked yet'; $('l_what').textContent = v ? 'Work being done' : 'What needs fixing'; $('f_what').placeholder = v ? 'e.g. Weekly pool service' : 'e.g. Shower drain slow'; };
+$('f').onsubmit = e => { e.preventDefault();
+  const i = { id: Date.now().toString(36)+Math.random().toString(36).slice(2,6), type:$('f_type').value, house:$('f_house').value, date:$('f_date').value, time:$('f_time').value, who:$('f_who').value.trim(), what:$('f_what').value.trim(), where:$('f_where').value.trim(), cost:$('f_cost').value.trim(), final:$('f_final').value.trim(), contact:$('f_contact').value.trim(), phone:$('f_phone').value.trim(), email:$('f_email').value.trim(), paper:$('f_paper').value, status:'open', rolled:0, created:ymd(new Date()) };
+  if (!i.date || !i.what || (i.type==='vendor' && !i.who)) return msg('Fill in the date, '+(i.type==='vendor'?'vendor and work.':'and what needs fixing.'), true);
+  S.items.push(i); save();
+  const pf = $('f_prop').files[0], inf = $('f_inv').files[0];
+  (async () => { if (pf) await attach(i,'proposal',pf); if (inf) await attach(i,'invoice',inf);
+    ['f_time','f_who','f_what','f_where','f_cost','f_final','f_contact','f_phone','f_email','f_prop','f_inv'].forEach(id=>$(id).value=''); $('f_paper').value='';
+    msg('Added: '+label(i)+' on '+fmt(i.date)+'.'); render(); })().catch(()=>msg('Saved, but a file couldn’t be stored. Try attaching it again from the list.', true)); };
+
+const tabs = {week:'p-week', add:'p-add', send:'p-send'};
+Object.keys(tabs).forEach(k => $('t-'+k).onclick = () => { Object.keys(tabs).forEach(j => { $('t-'+j).setAttribute('aria-selected', j===k); $(tabs[j]).hidden = j!==k; }); msg(''); render(); });
+const go = n => { wk = addDays(wk,7*n); msg(''); render(); };
+$('prev').onclick = () => go(-1); $('next').onclick = () => go(1); $('now').onclick = () => { wk = monday(new Date()); msg(''); render(); };
+
+$('mail').onclick = () => {
+  const D = weekData(wk); const unmarked = HOUSES.reduce((a,h)=>a+D[h].open.length,0);
+  const url = 'mailto:'+TO.join(',')+'?subject='+encodeURIComponent('Weekly Project Review and Next Week’s Look-Ahead (Roxbury and Malibu) - '+range(wk))+'&body='+encodeURIComponent(emailText());
+  location.href = url;
+  msg(unmarked ? 'Email opened. Note: '+unmarked+' item(s) still aren’t marked Done or Not done.' : 'Email opened. Check it and send.', !!unmarked);
+};
+$('copy').onclick = async () => { try { await navigator.clipboard.writeText(emailText()); msg('Copied. Paste it into an email to Jake, SJC and Elias.'); } catch(e){ msg('Couldn’t copy. Select the preview text and copy it.', true); } };
+
+function download(name, blob){ const u = URL.createObjectURL(blob); const a = el('a',{href:u,download:name}); document.body.append(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),4000); }
+const esc = s => String(s).replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\r?\n/g,'\\n');
+const fold = l => { const o=[]; while (l.length>74){ o.push(l.slice(0,74)); l=' '+l.slice(74); } o.push(l); return o.join('\r\n'); };
+$('ics').onclick = () => {
+  const nx = S.items.filter(i => i.type==='vendor' && i.status!=='done' && inWeek(i.date,addDays(wk,7)));
+  if (!nx.length) return msg('No vendor visits booked for next week.', true);
+  const st = new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z';
+  const L = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Solace Management//Project Review//EN','CALSCALE:GREGORIAN','METHOD:PUBLISH','BEGIN:VTIMEZONE','TZID:America/Los_Angeles','BEGIN:DAYLIGHT','TZOFFSETFROM:-0800','TZOFFSETTO:-0700','TZNAME:PDT','DTSTART:19700308T020000','RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=2SU','END:DAYLIGHT','BEGIN:STANDARD','TZOFFSETFROM:-0700','TZOFFSETTO:-0800','TZNAME:PST','DTSTART:19701101T020000','RRULE:FREQ=YEARLY;BYMONTH=11;BYDAY=1SU','END:STANDARD','END:VTIMEZONE'];
+  nx.forEach(i => { const d = i.date.replace(/-/g,'');
+    L.push('BEGIN:VEVENT','UID:solace-vendor-'+i.id+'-'+d+'@solacemgmt','DTSTAMP:'+st);
+    if (i.time){ const [H,M]=i.time.split(':').map(Number); const e=pad((H+2)%24)+pad(M); L.push('DTSTART;TZID=America/Los_Angeles:'+d+'T'+pad(H)+pad(M)+'00','DTEND;TZID=America/Los_Angeles:'+d+'T'+(H+2<24?e:'2359')+'00'); }
+    else L.push('DTSTART;VALUE=DATE:'+d,'DTEND;VALUE=DATE:'+ymd(addDays(parse(i.date),1)).replace(/-/g,''));
+    L.push('SUMMARY:'+esc('Vendor: '+i.who+' · '+i.house),'DESCRIPTION:'+esc(i.what+(i.where?' ('+i.where+')':'')),'LOCATION:'+esc(ADDR[i.house]),'END:VEVENT'); });
+  L.push('END:VCALENDAR');
+  download('Vendors Next Week '+ymd(addDays(wk,7))+'.ics', new Blob([L.map(fold).join('\r\n')+'\r\n'],{type:'text/calendar'}));
+  msg('Calendar file downloaded ('+nx.length+' vendor visits). Attach it to the email so security and the family see who is coming.');
+};
+$('files').onclick = async () => { const D = weekData(wk); const its = HOUSES.flatMap(h => D[h].done.concat(D[h].next)); let n=0;
+  for (const i of its) for (const k of ['invoice','proposal']) if (i[k]) { const f = await fget(i.id+':'+k); if (f) { download(fileName(i,k), f.blob); n++; await new Promise(r=>setTimeout(r,400)); } }
+  msg(n ? n+' file(s) downloaded. Attach them to the email.' : 'No proposals or invoices on this week’s items yet.', !n); };
+const b64 = blob => new Promise(r=>{ const fr=new FileReader(); fr.onload=()=>r(fr.result); fr.readAsDataURL(blob); });
+$('backup').onclick = async () => { const all = await fall().catch(()=>({})); const files = {}; for (const k in all) files[k] = {name:all[k].name, type:all[k].type, data: await b64(all[k].blob)};
+  download('Solace Project Review Backup '+ymd(new Date())+'.json', new Blob([JSON.stringify({...S, files})],{type:'application/json'})); msg('Backup downloaded, including proposals and invoices.'); };
+$('restore').onchange = async e => { const f = e.target.files[0]; if (!f) return; try { const d = JSON.parse(await f.text()); if (!d || !Array.isArray(d.items)) throw 0; S = {items:d.items, notes:d.notes||{}}; save();
+  for (const k in (d.files||{})) { const x = d.files[k]; const blob = await (await fetch(x.data)).blob(); await fput(k,{name:x.name,type:x.type,blob}); }
+  render(); msg('Backup restored.'); } catch(er){ msg('That file isn’t a Solace backup.', true); } e.target.value=''; };
+
+$('f_date').value = ymd(new Date());
+render();
+})();
+</script>
+</body>
+</html>

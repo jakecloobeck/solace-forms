@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Solace Staff Schedule</title>
+<meta name="description" content="A weekly housekeeping duty schedule for two houses with AM, PM and event shifts. Pick who is on each shift, then download a calendar file and email it to the owner, the manager and security so everyone knows who is on duty. Soft blue and white grid.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f2f2f2);--mut:light-dark(#5f5f5f,#a0a0a0);--line:light-dark(#dcdcdc,#2c2c2c);--fld:light-dark(#f4f4f4,#1a1a1a);--red:#e4002b;--redbg:light-dark(#fde6ea,#3a0d16)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header,main{max-width:1320px;margin:0 auto;padding:0 20px}
+header{border-top:10px solid var(--ink);padding-top:22px}
+h1{font-stretch:112%;font-weight:800;font-size:clamp(32px,6vw,48px);line-height:1.05;margin:0 0 6px}
+header p{margin:0;color:var(--mut);max-width:72ch}
+.who{display:inline-block;margin-top:10px;font-size:14px;font-weight:700;border:2px solid var(--red);color:var(--red);padding:3px 10px;border-radius:3px}
+</style>
+<header>
+  <h1>Weekly staff schedule</h1>
+  <p>Who is on duty, at which house, every shift. Fill it in by Friday for the next week, then send it to the calendar so Jake, SJC and security know who is on and who is off. Highlighted means a Main Floor or Upstairs shift has nobody, someone is booked twice in one day, or someone is over 5 days.</p>
+  <div class="who">House Manager fills it in · Sent to Jake, SJC and Security · Saves on this computer</div>
+</header>
+
+<style>
+.nav{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:22px 0 10px;border-top:3px solid var(--ink);padding-top:12px}
+.wk{font-stretch:112%;font-weight:800;font-size:24px;line-height:1.1;margin-right:auto}
+button{font:inherit;font-weight:700;font-size:15px;min-height:44px;padding:0 16px;border-radius:4px;cursor:pointer;border:2px solid var(--ink);background:var(--bg);color:var(--ink)}
+button.go{background:var(--red);border-color:var(--red);color:#fff}
+button:focus-visible,select:focus,input:focus{outline:3px solid var(--red);outline-offset:1px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:1180px}
+th{background:var(--ink);color:var(--bg);font-size:13px;text-align:left;padding:8px;font-weight:700}
+th small{display:block;font-weight:400;opacity:.75}
+td{border-bottom:1px solid var(--line);padding:6px;vertical-align:top}
+td.day{font-weight:800;white-space:nowrap;width:92px}
+td.day span{display:block;font-weight:400;color:var(--mut);font-size:13px}
+select,input{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--fld);border:1px solid var(--line);border-radius:4px;padding:8px;min-height:44px}
+td.gap select{border:2px solid var(--red);background:var(--redbg)}
+td.dup select{border:2px solid var(--red);color:var(--red);font-weight:700}
+.sum{display:flex;flex-wrap:wrap;gap:8px 18px;margin:14px 0;font-size:15px}
+.sum .bad{color:var(--red);font-weight:700}
+#msg{font-weight:700;min-height:24px}#msg.err{color:var(--red)}
+#load{color:var(--mut);font-size:14px}
+</style>
+<main>
+  <div class="nav">
+    <div class="wk" id="wk">Week of</div>
+    <button type="button" id="prev" aria-label="Previous week">← Prev</button>
+    <button type="button" id="now">This week</button>
+    <button type="button" id="next" aria-label="Next week">Next →</button>
+  </div>
+  <div class="nav" style="border:0;margin-top:0;padding-top:0">
+    <button type="button" id="copy">Copy last week</button>
+    <button type="button" class="go" id="ics">1. Download calendar file</button>
+    <button type="button" class="go" id="mail">2. Email it to Jake, SJC &amp; Security</button>
+    <button type="button" id="pdf">PDF to print</button>
+    <span id="load">Loading...</span>
+  </div>
+  <div class="nav" style="border:0;margin-top:0;padding-top:0"><label for="sec" style="font-weight:600;font-size:14px">Security (L4S) email</label><input id="sec" type="email" placeholder="L4S supervisor email" style="max-width:320px" aria-label="Security email"></div>
+  <div id="msg" role="status"></div>
+  <div class="scroll"><table id="grid"></table></div>
+  <div class="sum" id="sum"></div>
+  <p style="color:var(--mut);font-size:14px;margin:30px 0 40px">Solace Management · Roxbury (1014 N. Roxbury Drive) and Malibu (26814 Malibu Cove Colony)</p>
+</main>
+
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style id="coastal">
+:root{color-scheme:light dark;--bg:light-dark(#F3F7FA,#0F1720);--card:light-dark(#FFFFFF,#16212C);--ink:light-dark(#22313F,#E6EDF3);--mut:light-dark(#5F6F7D,#9FB0BF);--line:light-dark(#DCE4EB,#2A3A49);--fld:light-dark(#FFFFFF,#1B2834);--red:light-dark(#3C7DB4,#6AA8DD);--acc:light-dark(#3C7DB4,#6AA8DD);--accbg:light-dark(#DCEAF5,#1D3A55);--accink:light-dark(#1F4F78,#B9D7F1);--flagbg:light-dark(#FBE8DF,#3A2418);--flagink:light-dark(#8A3F1E,#F2B59A);--redbg:light-dark(#FBE8DF,#3A2418)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+body{background:var(--bg);color:var(--ink);font-family:Figtree,system-ui,sans-serif}
+header{border-top:0;padding-top:28px}
+h1{font-stretch:100%;font-weight:700;letter-spacing:-.01em;color:var(--ink)}
+header p{color:var(--mut)}
+.who{border:0;background:var(--accbg);color:var(--accink);border-radius:999px;padding:4px 12px;font-weight:600}
+.steps{gap:10px}
+.steps li{border-top:0;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.steps b{font-stretch:100%;font-size:20px;color:var(--acc);margin-bottom:2px}
+h2{font-stretch:100%;font-weight:700;border-top:0;padding-top:0;margin-top:30px}
+form{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+input,select,textarea{background:var(--fld);border:1px solid var(--line);border-radius:10px}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:3px solid var(--accbg);outline-offset:0;border-color:var(--acc)}
+.chk input{accent-color:var(--acc)}
+button{border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:600}
+button.go,button.go2{background:var(--acc);border-color:var(--acc);color:#fff}
+button.lnk{border:0;background:none;color:var(--mut)}
+.rating{border-top:1px solid var(--line)}
+.rb span{border:1px solid var(--line);border-radius:999px;background:var(--fld)}
+.rb input:checked+span{background:var(--accbg);color:var(--accink);border-color:var(--acc)}
+.rb input:focus-visible+span{outline:3px solid var(--accbg)}
+.msg.err,#msg.err{color:var(--flagink)}
+.chip{border:1px solid var(--line);border-radius:999px;background:var(--card);font-weight:600}
+.chip.on{background:var(--accbg);color:var(--accink);border-color:var(--acc)}
+.row{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:8px}
+.row.flag{border-left:1px solid var(--line);padding-left:14px}
+.rh{font-stretch:100%;font-weight:700}
+.st{border-radius:999px;border:1px solid var(--line);background:var(--fld)}
+.st.s0{border-color:var(--acc);color:var(--accink);background:var(--accbg)}
+.fl{display:inline-block;margin-top:6px;background:var(--flagbg);color:var(--flagink);border-radius:999px;padding:2px 10px;font-weight:600;font-size:13px}
+.nav{border-top:0}
+.wk{font-stretch:100%;font-weight:700}
+th{background:var(--accbg);color:var(--accink)}
+th:first-child{border-radius:10px 0 0 10px}th:last-child{border-radius:0 10px 10px 0}
+td.gap select{border:1px dashed var(--flagink);background:var(--flagbg)}
+td.dup select{border:1px solid var(--flagink);color:var(--flagink)}
+.sum .bad{color:var(--flagink)}
+.sum span{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px 12px}
+.sum .bad{background:var(--flagbg);border-color:transparent}
+.preview{border-left:0;background:var(--accbg);color:var(--accink);border-radius:14px}
+.preview strong{font-stretch:100%}
+</style>
+<script>
+/* Standalone: saves on this computer, downloads straight to the Downloads folder. */
+(function(){
+  const KEY='solace-staff-schedule:';
+  const read=p=>{try{const v=localStorage.getItem(KEY+p);return v?JSON.parse(v):null}catch(e){return null}};
+  const write=(p,d)=>{try{localStorage.setItem(KEY+p,JSON.stringify(d))}catch(e){}};
+  const subs={};
+  const snap=(p)=>{const d=read(p);return{exists:!!d,data:()=>d,metadata:{fromCache:false}}};
+  const fire=p=>(subs[p]||[]).forEach(f=>f(snap(p)));
+  const ref=p=>({
+    get:async()=>snap(p),
+    set:async d=>{write(p,JSON.parse(JSON.stringify(d)));fire(p)},
+    update:async d=>{const c=read(p)||{};for(const k in d){if(d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))c[k]=Object.assign(c[k]||{},d[k]);else c[k]=d[k]}write(p,c);fire(p)},
+    onSnapshot:(f)=>{(subs[p]=subs[p]||[]).push(f);setTimeout(()=>f(snap(p)),0);return()=>{subs[p]=(subs[p]||[]).filter(x=>x!==f)}}
+  });
+  const db={doc:ref};
+  const dl={save:async({filename,data})=>{const u=URL.createObjectURL(data);const a=document.createElement('a');a.href=u;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}};
+  window.claude={use:async n=>n==='db'?db:n==='downloads'?dl:null};
+})();
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+{
+const EMP = ['Angie Martinez','Angela "Cory" Monge','Erika Trevino','Mary Romero','Rita Monteza','Vilma Lopez'];
+const COLS = [['rm','Roxbury','Main Floor AM',1,'08:00','16:00'],['ru','Roxbury','Upstairs AM',1,'08:00','16:00'],['rf','Roxbury','Filler',0,'10:00','18:00'],['re','Roxbury','Event support',0,'13:00','21:00'],['rp','Roxbury','Evening PM',0,'17:00','23:00'],['ma','Malibu','AM',0,'08:00','16:00'],['mp','Malibu','PM',0,'17:00','23:00']];
+const ADDR = {Roxbury:'1014 N. Roxbury Drive, Beverly Hills, CA 90210', Malibu:'26814 Malibu Cove Colony, Malibu, CA 90265'};
+const TO = ['jake@clooco.com','sjc@clooco.com'];
+const hm = t => { const [H,M] = t.split(':').map(Number); return ((H+11)%12+1) + (M ? ':' + String(M).padStart(2,'0') : '') + (H < 12 ? 'am' : 'pm'); };
+const DAYS = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const $ = id => document.getElementById(id);
+const pad = n => String(n).padStart(2,'0');
+const ymd = d => d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate());
+const monday = d => { const x = new Date(d); x.setHours(0,0,0,0); x.setDate(x.getDate() - ((x.getDay()+6)%7)); return x; };
+let wk = monday(new Date()), db = null, dl = null, doc = { cells:{}, off:{} }, exists = false, unsub = null, ready = false, chain = Promise.resolve();
+const msg = (t, e) => { $('msg').textContent = t; $('msg').className = e ? 'err' : ''; };
+const dayDate = i => { const d = new Date(wk); d.setDate(d.getDate()+i); return d; };
+const label = d => d.toLocaleDateString('en-US',{month:'short',day:'numeric'});
+
+function el(tag, props, ...kids) { const e = document.createElement(tag); for (const k in props||{}) { if (k === 'text') e.textContent = props[k]; else if (k.startsWith('on')) e[k] = props[k]; else e.setAttribute(k, props[k]); } e.append(...kids); return e; }
+
+function build() {
+  const head = el('tr', null, el('th', {text:'Day'}), ...COLS.map(c => el('th', null, c[1] + ' ' + c[2], el('small', {text:hm(c[4]) + '–' + hm(c[5])}))), el('th', {text:'Off / notes'}));
+  const body = DAYS.map((d,i) => el('tr', null,
+    el('td', {class:'day'}, d, el('span', {id:'dl'+i})),
+    ...COLS.map(c => { const k = 'd'+i+'_'+c[0]; const s = el('select', {id:k, 'aria-label': d + ' ' + c[1] + ' ' + c[2]}, el('option', {value:'', text:'—'}), ...EMP.map(n => el('option', {text:n})), el('option', {value:'__other', text:'Other / agency...'}));
+      s.onchange = () => { if (s.value === '__other') { const o = s.dataset.other || ''; s.value = o; showOther(s, k); return; } write('cells', k, s.value); };
+      return el('td', {id:'c'+k}, s); }),
+    el('td', null, (() => { const t = el('input', {id:'off'+i, placeholder:'e.g. Vilma off', 'aria-label': d + ' off or notes'}); let tm; t.oninput = () => { clearTimeout(tm); tm = setTimeout(() => write('off', 'd'+i, t.value.trim()), 700); }; return t; })())));
+  $('grid').replaceChildren(el('thead', null, head), el('tbody', null, ...body));
+}
+function showOther(s, k) {
+  const td = s.parentElement; const inp = el('input', {placeholder:'Name (agency or fill-in)', 'aria-label':'Other name'});
+  const done = () => { const v = inp.value.trim(); inp.remove(); s.hidden = false; if (v) write('cells', k, v); else fill(); };
+  inp.onkeydown = e => { if (e.key === 'Enter') done(); if (e.key === 'Escape') { inp.value = ''; done(); } };
+  inp.onblur = done; s.hidden = true; td.append(inp); inp.focus();
+}
+function write(field, key, val) {
+  if (!db) { msg('Saving isn’t available in this browser.', true); return; }
+  doc = JSON.parse(JSON.stringify(doc)); doc[field] = doc[field] || {}; doc[field][key] = val; fill();
+  const path = 'weeks/' + ymd(wk);
+  chain = chain.then(async () => {
+    try { if (exists) await db.doc(path).update({ [field]: { [key]: val } }); else { await db.doc(path).set(doc); exists = true; } }
+    catch (e) { msg('Couldn’t save that change.', true); }
+  });
+}
+function fill() {
+  $('wk').textContent = 'Week of ' + wk.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});
+  const count = {}, flags = [];
+  let gaps = 0;
+  DAYS.forEach((d,i) => {
+    $('dl'+i).textContent = label(dayDate(i));
+    const seen = {};
+    COLS.forEach(c => { const k = 'd'+i+'_'+c[0]; const v = (doc.cells||{})[k] || ''; if (v) { seen[v] = (seen[v]||0) + 1; count[v] = count[v] || new Set(); count[v].add(i); } });
+    COLS.forEach(c => {
+      const k = 'd'+i+'_'+c[0]; const v = (doc.cells||{})[k] || ''; const s = $(k), td = $('c'+k);
+      if (document.activeElement !== s) {
+        if (v && !EMP.includes(v) && ![...s.options].some(o => o.value === v)) s.insertBefore(el('option', {text:v}), s.lastChild);
+        s.value = v;
+      }
+      td.className = (!v && c[3] ? 'gap' : '') + (v && seen[v] > 1 ? ' dup' : '');
+      if (!v && c[3]) gaps++;
+      if (v && seen[v] > 1 && c === COLS.find(cc => (doc.cells||{})['d'+i+'_'+cc[0]] === v)) flags.push(v + ' is booked twice on ' + d);
+    });
+    const o = $('off'+i); if (document.activeElement !== o) o.value = (doc.off||{})['d'+i] || '';
+  });
+  const sum = $('sum'); sum.replaceChildren();
+  sum.append(el('span', {class: gaps ? 'bad' : '', text: gaps ? gaps + ' open Main Floor / Upstairs shifts' : 'All Roxbury Main Floor and Upstairs shifts covered'}));
+  Object.keys(count).sort().forEach(n => { const k = count[n].size; sum.append(el('span', {class: k > 5 ? 'bad' : '', text: n + ': ' + k + ' day' + (k === 1 ? '' : 's') + (k > 5 ? ' (over 5)' : '')})); });
+  flags.forEach(f => sum.append(el('span', {class:'bad', text:f})));
+}
+function load() {
+  if (unsub) unsub(); exists = false; doc = { cells:{}, off:{} }; ready = false; fill();
+  if (!db) return;
+  $('load').textContent = 'Loading...';
+  const t = setTimeout(() => { if (!ready) $('load').textContent = 'The schedule can’t be reached right now.'; }, 10000);
+  unsub = db.doc('weeks/' + ymd(wk)).onSnapshot(s => {
+    exists = s.exists; doc = s.exists ? JSON.parse(JSON.stringify(s.data())) : { cells:{}, off:{} };
+    if (!s.metadata.fromCache) { ready = true; clearTimeout(t); $('load').textContent = ''; }
+    fill();
+  }, e => { clearTimeout(t); $('load').textContent = 'The schedule stopped updating. Reload the page.'; });
+}
+const shift = n => { wk = new Date(wk); wk.setDate(wk.getDate() + 7*n); msg(''); load(); };
+$('prev').onclick = () => shift(-1); $('next').onclick = () => shift(1);
+$('now').onclick = () => { wk = monday(new Date()); msg(''); load(); };
+let armed = false;
+$('copy').onclick = async () => {
+  if (!db) return msg('Saving isn’t available here.', true);
+  if (!ready) return msg('Wait for this week to finish loading.', true);
+  const has = Object.values(doc.cells||{}).some(Boolean);
+  if (has && !armed) { armed = true; $('copy').textContent = 'Tap again to replace this week'; setTimeout(() => { armed = false; $('copy').textContent = 'Copy last week'; }, 4000); return; }
+  armed = false; $('copy').textContent = 'Copy last week';
+  const p = new Date(wk); p.setDate(p.getDate() - 7);
+  try {
+    const s = await db.doc('weeks/' + ymd(p)).get();
+    if (!s.exists) return msg('There’s nothing saved for last week.', true);
+    const next = { cells: JSON.parse(JSON.stringify(s.data().cells || {})), off: {} };
+    doc = next; fill();
+    chain = chain.then(() => db.doc('weeks/' + ymd(wk)).set(next)).then(() => { exists = true; msg('Copied last week. Change anything that’s different.'); }).catch(() => msg('Couldn’t copy last week.', true));
+  } catch (e) { msg('Couldn’t read last week.', true); }
+};
+$('pdf').onclick = async () => {
+  if (!dl) return msg('Downloads aren’t available here.', true);
+  if (!window.jspdf) return msg('The PDF tool is still loading. Try again in a moment.', true);
+  const P = new window.jspdf.jsPDF({ orientation:'landscape', unit:'pt', format:'letter' });
+  const W = 792, M = 36; let y = 50;
+  P.setFont('helvetica','normal'); P.setFontSize(8); P.setTextColor(110); P.text('SOLACE MANAGEMENT  ·  ROXBURY & MALIBU', M, y); y += 22;
+  P.setFont('helvetica','bold'); P.setFontSize(18); P.setTextColor(17); P.text('Staff Schedule  ·  ' + $('wk').textContent, M, y); y += 18;
+  const cw = [62, 82, 82, 82, 82, 82, 82, 82, W - M*2 - 62 - 82*7];
+  const hd = ['Day', ...COLS.map(c => c[1] + ' ' + c[2] + ' ' + hm(c[4]) + '–' + hm(c[5])), 'Off / notes'];
+  const row = (cells, bold, fillc) => { let x = M; const hgt = 44; if (fillc) { P.setFillColor(...fillc); P.rect(M, y, W - M*2, hgt, 'F'); }
+    cells.forEach((c, j) => { P.setFont('helvetica', bold || j === 0 ? 'bold' : 'normal'); P.setFontSize(8.5); P.setTextColor(fillc && bold ? 255 : 17); P.text(P.splitTextToSize(c || '', cw[j] - 8).slice(0,3), x + 4, y + 14); x += cw[j]; });
+    P.setDrawColor(200); P.line(M, y + hgt, W - M, y + hgt); y += hgt; };
+  row(hd, true, [17,17,17]);
+  DAYS.forEach((d,i) => row([d + ' ' + label(dayDate(i)), ...COLS.map(c => (doc.cells||{})['d'+i+'_'+c[0]] || ''), (doc.off||{})['d'+i] || ''], false, i % 2 ? [244,244,244] : null));
+  try { await dl.save({ filename: 'Staff Schedule ' + ymd(wk) + '.pdf', data: P.output('blob') }); msg('PDF downloaded. Print one for each laundry room.'); }
+  catch (e) { msg('The download didn’t go through. Try again.', true); }
+};
+const esc = s => String(s).replace(/\\/g,'\\\\').replace(/;/g,'\;').replace(/,/g,'\\,').replace(/\r?\n/g,'\\n');
+const fold = l => { const out = []; while (l.length > 74) { out.push(l.slice(0,74)); l = ' ' + l.slice(74); } out.push(l); return out.join('\r\n'); };
+const shifts = () => { const a = []; DAYS.forEach((d,i) => COLS.forEach(c => { const v = (doc.cells||{})['d'+i+'_'+c[0]]; if (v) a.push({i, d, c, v}); })); return a; };
+const secMail = () => ($('sec').value || '').trim();
+$('sec').onchange = () => { if (db) db.doc('settings/recipients').set({ security: secMail() }).catch(() => {}); };
+$('ics').onclick = async () => {
+  if (!dl) return msg('Downloads aren’t available here.', true);
+  const list = shifts(); if (!list.length) return msg('Nobody is scheduled this week yet.', true);
+  const now = new Date(), stamp = now.toISOString().replace(/[-:]/g,'').slice(0,15) + 'Z';
+  const L = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Solace Management//Staff Schedule//EN','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:Solace Staff Schedule','BEGIN:VTIMEZONE','TZID:America/Los_Angeles','BEGIN:DAYLIGHT','TZOFFSETFROM:-0800','TZOFFSETTO:-0700','TZNAME:PDT','DTSTART:19700308T020000','RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=2SU','END:DAYLIGHT','BEGIN:STANDARD','TZOFFSETFROM:-0700','TZOFFSETTO:-0800','TZNAME:PST','DTSTART:19701101T020000','RRULE:FREQ=YEARLY;BYMONTH=11;BYDAY=1SU','END:STANDARD','END:VTIMEZONE'];
+  list.forEach(s => { const day = ymd(dayDate(s.i)).replace(/-/g,''); const t = x => x.replace(':','') + '00';
+    L.push('BEGIN:VEVENT','UID:solace-' + ymd(dayDate(s.i)) + '-' + s.c[0] + '@solacemgmt','DTSTAMP:' + stamp,
+      'DTSTART;TZID=America/Los_Angeles:' + day + 'T' + t(s.c[4]), 'DTEND;TZID=America/Los_Angeles:' + day + 'T' + t(s.c[5]),
+      'SUMMARY:' + esc('On duty: ' + s.v + ' · ' + s.c[1] + ' ' + s.c[2]),
+      'DESCRIPTION:' + esc(s.v + ' is on ' + s.c[1] + ' ' + s.c[2] + ', ' + hm(s.c[4]) + '–' + hm(s.c[5]) + '.' + ((doc.off||{})['d'+s.i] ? '\nOff / notes: ' + doc.off['d'+s.i] : '')),
+      'LOCATION:' + esc(ADDR[s.c[1]]), 'CATEGORIES:Staff Schedule', 'TRANSP:TRANSPARENT', 'END:VEVENT'); });
+  L.push('END:VCALENDAR');
+  try { await dl.save({ filename: 'Staff Schedule ' + ymd(wk) + '.ics', data: new Blob([L.map(fold).join('\r\n') + '\r\n'], { type:'text/calendar' }) }); msg('Calendar file downloaded (' + list.length + ' shifts). Now tap step 2 and attach it to the email.'); }
+  catch (e) { msg('The download didn’t go through. Try again.', true); }
+};
+$('mail').onclick = () => {
+  const list = shifts(); if (!list.length) return msg('Nobody is scheduled this week yet.', true);
+  const lines = DAYS.map((d,i) => { const on = COLS.map(c => { const v = (doc.cells||{})['d'+i+'_'+c[0]]; return v ? '  ' + c[1] + ' ' + c[2] + ' (' + hm(c[4]) + '–' + hm(c[5]) + '): ' + v : null; }).filter(Boolean); const off = (doc.off||{})['d'+i];
+    return d + ' ' + label(dayDate(i)) + '\n' + (on.length ? on.join('\n') : '  Nobody scheduled') + (off ? '\n  Off / notes: ' + off : ''); });
+  const to = TO.concat(secMail() ? [secMail()] : []).join(',');
+  const body = 'Hi Jake, SJC and Security,\n\nHere is who is on duty for the ' + $('wk').textContent.replace('Week of','week of') + '. The calendar file is attached; open it to add the shifts to your calendar.\n\n' + lines.join('\n\n') + '\n\nThank you,\nHouse Manager';
+  const url = 'mailto:' + to + '?subject=' + encodeURIComponent('Staff Schedule (Roxbury and Malibu) - ' + $('wk').textContent) + '&body=' + encodeURIComponent(body);
+  if (!secMail()) msg('Add the security email above so L4S gets it too.', true); else msg('Email opened. Attach the calendar file and send.');
+  const a = document.createElement('a'); a.href = url; document.body.append(a); a.click(); a.remove();
+};
+build(); fill();
+claude.use('downloads').then(d => { dl = d; }).catch(() => {});
+claude.use('db').then(d => { db = d; if (!d) { $('load').textContent = 'The shared schedule isn’t available. Make sure you are signed in and this page was shared with you.'; return; } load(); d.doc('settings/recipients').get().then(s => { if (s.exists && s.data().security && !$('sec').value) $('sec').value = s.data().security; }).catch(() => {}); }).catch(() => { $('load').textContent = 'The shared schedule isn’t available.'; });
+}
+</script>
+</body>
+</html>
