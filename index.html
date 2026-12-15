@@ -1,12 +1,108 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Solace Forms</title>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
-<style>body{margin:0;background:#F3F7FA;color:#22313F;font:16px/1.5 Figtree,system-ui,sans-serif}main{max-width:640px;margin:0 auto;padding:32px 20px}h1{margin:0 0 6px}p{color:#5F6F7D}a{display:block;background:#fff;border:1px solid #DCE4EB;border-radius:14px;padding:14px 16px;margin:10px 0;color:#1F4F78;font-weight:700;text-decoration:none}a span{display:block;font-weight:400;color:#5F6F7D;font-size:14px}</style></head>
-<body><main><h1>Solace Forms</h1><p>Beverly Hills and Malibu. Each form writes the email for you and saves a PDF. In Chrome or Edge, pick your OneDrive folder the first time you save and it remembers.</p>
-<a href="project-review.html">Weekly Project Review &amp; Look-Ahead<span>Vendors, repairs and orders · House Manager · To Jake, SJC and Elias · Fridays</span></a>
-<a href="staff-schedule.html">Staff Schedule &amp; Time Off<span>House Manager · To Jake, SJC and Security · Fridays, and right after approving time off</span></a>
-<a href="guests-events.html">Guests &amp; Events<span>House Manager · Brief to Jake, SJC and Security</span></a>
-<a href="housekeeper-reviews.html">Monthly Housekeeper Reviews<span>House Manager · To Jake and Elias only · By the 5th</span></a>
-<a href="security-weekly.html">Security Weekly<span>L4S supervisor · To Jake and SJC · Fridays</span></a>
-<a href="vendors.html">Vendors and W-9s<span>House Manager · W-9, insurance and new vendors · Documents go to Jake</span></a>
-</main></body></html>
+<style>
+body{margin:0;background:#F3F7FA;color:#22313F;font:16px/1.5 Figtree,system-ui,sans-serif}
+main{max-width:760px;margin:0 auto;padding:32px 20px 48px}
+h1{margin:0 0 6px;font-size:clamp(30px,5vw,40px)}h2{margin:28px 0 10px;font-size:20px}
+p{color:#5F6F7D;margin:0 0 10px}
+.card{background:#fff;border:1px solid #DCE4EB;border-radius:16px;padding:6px 18px}
+.task{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-top:1px solid #EEF2F5}
+.task:first-child{border-top:0}
+.dot{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px}
+.ok .dot{background:#e6f4ea;color:#15733c}.due .dot{background:#fff1dc;color:#b45f00}.late .dot{background:#fde8e8;color:#b91c1c}.info .dot{background:#E6F1FB;color:#0C447C}
+.task b{display:block}.task small{color:#5F6F7D;font-size:14px}
+.late small{color:#b91c1c}
+.go{display:inline-flex;align-items:center;min-height:38px;padding:0 14px;border-radius:999px;border:1px solid #DCE4EB;background:#fff;color:#1F4F78;font-weight:700;text-decoration:none;font-size:14px;white-space:nowrap}
+a.form{display:block;background:#fff;border:1px solid #DCE4EB;border-radius:14px;padding:14px 16px;margin:10px 0;color:#1F4F78;font-weight:700;text-decoration:none}
+a.form span{display:block;font-weight:400;color:#5F6F7D;font-size:14px}
+.rule{background:#E6F1FB;color:#0C447C;border-radius:12px;padding:10px 14px;font-size:14px;margin:12px 0 0}
+@media(max-width:600px){.task{grid-template-columns:28px minmax(0,1fr)}.task .go{grid-column:2;justify-self:start}}
+</style></head>
+<body><main>
+<h1>Solace Forms</h1>
+<p>Beverly Hills and Malibu. Start here every day: this list shows what’s due and what’s already sent.</p>
+
+<h2 id="wkTitle">This Week</h2>
+<div class="card" id="tasks"></div>
+<p class="rule"><b>One rule:</b> never save vendor documents, proposals or invoices on this computer. Forward the email to jake@clooco.com and it files itself in Jake’s OneDrive.</p>
+
+<h2>Forms</h2>
+<a class="form" href="project-review.html">Weekly Project Review and Friday Packet<span>Vendors, repairs, orders, reschedules · House Manager · Friday Packet to Jake, SJC and Elias</span></a>
+<a class="form" href="staff-schedule.html">Staff Schedule and Time Off<span>House Manager · Who’s on duty, time off · Schedule to Security (Jake copied)</span></a>
+<a class="form" href="guests-events.html">Guests and Events<span>House Manager · Brief to Jake, SJC and Security</span></a>
+<a class="form" href="housekeeper-reviews.html">Monthly Housekeeper Reviews<span>House Manager · To Jake and Elias only · By the 5th</span></a>
+<a class="form" href="vendors.html">Vendors and W-9s<span>House Manager · W-9, insurance, new vendors · Documents go to Jake</span></a>
+<a class="form" href="security-weekly.html">Security Weekly<span>Lions 4 Security supervisor · To Jake and SJC · Fridays</span></a>
+</main>
+<script>
+(() => {
+const $ = id => document.getElementById(id);
+const pad = n => String(n).padStart(2,'0');
+const ymd = d => d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const addDays = (d,n) => { const x = new Date(d); x.setDate(x.getDate()+n); return x; };
+const monday = d => { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() - ((x.getDay()+6)%7)); return x; };
+const get = k => { try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } };
+const today = new Date(); today.setHours(0,0,0,0);
+const wk = monday(today), nwk = addDays(wk,7), fri = addDays(wk,4);
+const o = {month:'short', day:'numeric'};
+$('wkTitle').textContent = 'This Week · ' + wk.toLocaleDateString('en-US',o) + ' to ' + addDays(wk,6).toLocaleDateString('en-US',o);
+const T = [];
+const add = (state, title, note, href, label) => T.push({state, title, note, href, label});
+const isFriOrLater = today >= fri;
+
+// 1. jobs to mark this week
+const S = get('solace-project-review-v1') || {items:[]};
+const inWeek = (s, w) => s >= ymd(w) && s <= ymd(addDays(w,6));
+const open = (S.items||[]).filter(i => i.status !== 'done' && inWeek(i.date, wk) && i.date <= ymd(today)).length;
+add(open ? (isFriOrLater ? 'late' : 'due') : 'ok', open ? open + ' job' + (open>1?'s':'') + ' to mark Done or Not done' : 'Jobs up to date',
+  open ? 'Vendor visits, repairs and orders from this week' : 'Nothing waiting to be marked', 'project-review.html', 'Open');
+
+// 2. next week's staff schedule
+const sch = get('solace-staff-schedule:weeks/' + ymd(nwk));
+const filled = !!(sch && sch.cells && Object.values(sch.cells).some(Boolean));
+add(filled ? 'ok' : (isFriOrLater ? 'late' : 'due'), filled ? 'Next week’s staff schedule is filled in' : 'Fill in next week’s staff schedule', 'Due Friday, before the Friday Packet', 'staff-schedule.html', filled ? 'Review' : 'Open');
+
+// 3. Friday packet + 4. schedule to security
+const sentP = localStorage.getItem('solace-sent:packet') === ymd(wk);
+add(sentP ? 'ok' : (isFriOrLater ? 'late' : 'due'), sentP ? 'Friday Packet sent' : 'Send the Friday Packet', 'To Jake, SJC and Elias · Friday by 5 PM', 'project-review.html#send', sentP ? 'Open' : 'Send');
+const sentS = localStorage.getItem('solace-sent:security') === ymd(wk);
+add(sentS ? 'ok' : (isFriOrLater ? 'late' : 'due'), sentS ? 'Schedule sent to security' : 'Send next week’s schedule to security', 'Staff and vendor visits, no costs · Friday', 'project-review.html#send', sentS ? 'Open' : 'Send');
+
+// 5. monthly reviews (first 10 days of the month = last month's reviews)
+if (today.getDate() <= 10) {
+  const pm = new Date(today.getFullYear(), today.getMonth()-1, 1), key = pm.getFullYear() + '-' + pad(pm.getMonth()+1);
+  const R = (get('solace-housekeeper-reviews') || {})[key] || {}; const n = Object.keys(R).length;
+  add(n >= 6 ? 'ok' : (today.getDate() > 5 ? 'late' : 'due'), n >= 6 ? pm.toLocaleDateString('en-US',{month:'long'}) + ' reviews done' : pm.toLocaleDateString('en-US',{month:'long'}) + ' housekeeper reviews: ' + n + ' of 6',
+    'To Jake and Elias by the 5th', 'housekeeper-reviews.html', 'Open');
+}
+
+// 6. upcoming events this week and next
+const EV = (get('solace-guests-events') || []).filter(e => e.d1 && e.d1 >= ymd(today) && e.d1 <= ymd(addDays(today,10)));
+if (EV.length) add('info', EV.length + ' guest' + (EV.length>1?'s or events':' or event') + ' in the next 10 days', EV.map(e => e.name).slice(0,3).join(', '), 'guests-events.html', 'Open');
+
+function draw(){
+  const box = $('tasks'); box.replaceChildren();
+  const icon = {ok:'✓', due:'!', late:'!', info:'i'};
+  T.forEach(t => { const r = document.createElement('div'); r.className = 'task ' + t.state;
+    const d = document.createElement('div'); d.className = 'dot'; d.textContent = icon[t.state];
+    const m = document.createElement('div'); const b = document.createElement('b'); b.textContent = t.title; const s = document.createElement('small'); s.textContent = (t.state==='late' ? 'Overdue · ' : '') + t.note; m.append(b, s);
+    const a = document.createElement('a'); a.className = 'go'; a.href = t.href; a.textContent = t.label;
+    r.append(d, m, a); box.append(r); });
+}
+draw();
+
+// 7. vendor insurance (reads the Vendors page)
+fetch('vendors.html').then(r => r.text()).then(h => {
+  const m = h.match(/const V = (\[[\s\S]*?\]);\n/); if (!m) return; const V = JSON.parse(m[1]);
+  let expired = 0, soon = 0, missing = 0;
+  V.forEach(v => { if (!v.coiReq) return; if (!v.coi) { missing++; return; } if (!v.exp) return;
+    const [y,mo,d] = v.exp.split('-').map(Number); const days = (new Date(y,mo-1,d) - today)/864e5; if (days < 0) expired++; else if (days <= 30) soon++; });
+  const bad = expired + missing;
+  T.push({state: bad ? 'late' : soon ? 'due' : 'ok', title: bad ? bad + ' vendors need insurance' + (soon ? ', ' + soon + ' expiring soon' : '') : soon ? soon + ' vendor insurance certificates expire within 30 days' : 'Vendor insurance up to date',
+    note: expired + ' expired · ' + missing + ' missing · request them from the Vendors page', href:'vendors.html?f=need', label:'Request'});
+  draw();
+}).catch(() => {});
+})();
+</script>
+</body></html>

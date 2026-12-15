@@ -60,7 +60,7 @@ pre{white-space:pre-wrap;background:var(--card);border:1px solid var(--line);bor
 .sec.bh{border-left:5px solid #0C447C}.sec.mb{border-left:5px solid #378ADD}
 @media (prefers-color-scheme:dark){.hs.bh,.hcol.bh{color:#85B7EB}.hs.mb,.hcol.mb{color:#9fd0ff}}
 :root[data-theme=dark] .hs.bh{color:#85B7EB} :root[data-theme=dark] .hs.mb{color:#9fd0ff}
-.resched{grid-column:1/-1;border-top:1px dashed var(--line);margin-top:10px;padding-top:12px}.resched .rg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.resched label{font-size:13px;font-weight:600;display:block}.resched input,.resched select{margin-top:4px}@media(max-width:700px){.resched .rg{grid-template-columns:1fr 1fr}}</style>
+.resched{grid-column:1/-1;border-top:1px dashed var(--line);margin-top:10px;padding-top:12px}.resched .rg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.resched label{font-size:13px;font-weight:600;display:block}.resched input,.resched select{margin-top:4px}@media(max-width:700px){.resched .rg{grid-template-columns:1fr 1fr}}.note{background:var(--accbg);color:var(--accink);border-radius:10px;padding:10px 12px;font-size:14px}.drop{display:block;border:2px dashed var(--line);border-radius:14px;padding:14px 16px;margin:0 0 14px;cursor:pointer;font-size:14px;color:var(--mut)}.drop b{color:var(--ink)}.drop.over{border-color:var(--acc);background:var(--accbg)}button.sent{background:#e6f4ea;color:#15733c;border-color:#b7dfc4}</style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script>
 /* Solace shared helpers: save files (lets you pick a folder such as OneDrive) and turn an email into a PDF */
@@ -143,6 +143,7 @@ window.SolaceSecurity = {
   <!-- ADD -->
   <section id="p-add" hidden>
     <h2>Add a Vendor Visit, Repair or Order</h2>
+    <label class="drop" id="dropzone"><input type="file" id="f_ics" accept=".ics,text/calendar" hidden><b>Have an Outlook invite?</b> Drag the invite here (or tap to pick the .ics file) and the visit fills itself in. The file isn’t kept.</label>
     <div class="card">
       <form id="f">
         <div><label for="f_type">Type</label><select id="f_type"><option value="vendor">Vendor visit</option><option value="repair">Repair</option><option value="order">Order / purchase</option></select></div>
@@ -157,8 +158,7 @@ window.SolaceSecurity = {
         <div class="span2"><label for="f_email">Contact email</label><input id="f_email" type="email" placeholder="name@vendor.com"></div>
         <div><label for="f_cost">Quoted cost</label><input id="f_cost" inputmode="decimal" placeholder="$ from the proposal"></div>
         <div><label for="f_final">Final cost</label><input id="f_final" inputmode="decimal" placeholder="$ from the invoice"></div>
-        <div class="span2"><label for="f_prop">Proposal or quote <span style="font-weight:400;color:var(--mut)">(PDF or photo)</span></label><input id="f_prop" type="file" accept=".pdf,image/*,.doc,.docx"></div>
-        <div class="span2"><label for="f_inv">Invoice <span style="font-weight:400;color:var(--mut)">(add now or later)</span></label><input id="f_inv" type="file" accept=".pdf,image/*,.doc,.docx"></div>
+        <div class="full note">Proposals and invoices never get saved on this computer. After you add the job, tap <b>Forward Proposal</b> or <b>Forward Invoice</b> on it: that copies a subject line. Then forward the vendor’s email to jake@clooco.com with that subject, and it files itself in Jake’s OneDrive. Proposals over $2,500 go to Jake for approval automatically.</div>
         <div><label for="f_paper">Paperwork</label><select id="f_paper"><option value="">On file / not needed</option><option>COI needed</option><option>W-9 needed</option><option>COI and W-9 needed</option></select></div>
         <div class="full btns"><button type="submit" class="go">Add It</button><span style="color:var(--mut);font-size:14px">It shows up in the week of that date.</span></div>
       </form>
@@ -177,10 +177,10 @@ window.SolaceSecurity = {
       </form>
     </div>
     <div class="btns" style="margin:10px 0">
-      <button type="button" class="go" id="mail">Open the Email</button>
+      <button type="button" class="go" id="mail">1. Friday Packet to Jake, SJC and Elias</button>
+      <button type="button" class="go" id="secmail">2. Schedule to Security</button>
       <button type="button" id="copy">Copy the Text</button>
       <button type="button" id="ics">Calendar File for Next Week's Vendors</button>
-      <button type="button" id="files">Download This Week's Proposals and Invoices</button>
       <button type="button" class="go" id="pdf">Save as PDF</button>
     </div>
     <p id="att" style="color:var(--mut);font-size:14px;margin:4px 0"></p>
@@ -190,10 +190,10 @@ window.SolaceSecurity = {
   </section>
 
   <div class="btns" style="margin-top:30px">
-    <button type="button" class="sm" id="backup">Download Backup</button>
-    <label class="sm" style="margin:0"><span class="tab" style="display:inline-flex;align-items:center;min-height:36px;font-size:14px">Restore Backup</span><input type="file" id="restore" accept=".json" hidden></label>
+    <button type="button" class="sm" id="restoreBtn">Restore From Jake’s Email</button>
   </div>
-  <p class="foot">Solace Management · Beverly Hills (1014 N. Roxbury Drive) and Malibu (26814 Malibu Cove Colony). Everything saves in this browser on this computer, so always use the same computer. Download a backup once a month.</p>
+  <div id="restoreBox" class="card" hidden style="margin-top:10px"><label for="restoreTxt">Paste everything after “SOLACE DATA” from the latest Friday Packet email</label><textarea id="restoreTxt" style="min-height:90px"></textarea><div class="btns" style="margin-top:8px"><button type="button" class="go" id="restoreGo">Restore</button></div></div>
+  <p class="foot">Solace Management · Beverly Hills (1014 N. Roxbury Drive) and Malibu (26814 Malibu Cove Colony). Jobs save in this browser as a working copy. Every Friday Packet carries a full copy to Jake, and no documents are ever stored here.</p>
 </main>
 
 <script>
@@ -214,6 +214,7 @@ const t12 = t => { if (!t) return ''; const [H,M] = t.split(':').map(Number); re
 let S = load(), wk = monday(new Date());
 /* proposals and invoices are kept in this browser's file storage */
 const DBN='solace-project-files';
+try { indexedDB.deleteDatabase(DBN); } catch(e){}
 const idb = () => new Promise((res,rej)=>{ const r=indexedDB.open(DBN,1); r.onupgradeneeded=()=>r.result.createObjectStore('f'); r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error); });
 const fput = async (k,v) => { const d=await idb(); return new Promise((res,rej)=>{ const t=d.transaction('f','readwrite'); t.objectStore('f').put(v,k); t.oncomplete=res; t.onerror=()=>rej(t.error); }); };
 const fget = async k => { const d=await idb(); return new Promise((res,rej)=>{ const r=d.transaction('f').objectStore('f').get(k); r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error); }); };
@@ -248,9 +249,8 @@ function row(i, withActions){
   const costs = [num(i.cost)!=null?'Quote '+money(num(i.cost)):null, num(i.final)!=null?'Final '+money(num(i.final)):null].filter(Boolean).join(' · ');
   const files = el('div',{class:'btns',style:'margin-top:6px'});
   ['proposal','invoice'].forEach(k => {
-    if (i[k]) files.append(el('button',{class:'sm',type:'button',text:(k==='invoice'?(i.type==='order'?'Receipt':'Invoice'):'Proposal')+' ↓',title:i[k],onclick:()=>openFile(i,k)}));
-    else { const inp = el('input',{type:'file',accept:'.pdf,image/*,.doc,.docx',hidden:''}); inp.onchange=()=>attach(i,k,inp.files[0]);
-      files.append(el('label',{class:'fbtn'}, el('span',{class:'tab',style:'display:inline-flex;align-items:center;min-height:36px;font-size:14px;cursor:pointer',text:'+ '+(k==='invoice'?(i.type==='order'?'Receipt':'Invoice'):'Proposal')}), inp)); }
+    const nm = k==='invoice'?(i.type==='order'?'Receipt':'Invoice'):'Proposal';
+    files.append(el('button',{class:'sm'+(i[k+'Sent']?' sent':''),type:'button',text:(i[k+'Sent']?'✓ '+nm+' sent':'Forward '+nm),onclick:()=>fwd(i,k,nm)}));
   });
   const fin = el('input',{class:'cost',inputmode:'decimal',placeholder:'Final $','aria-label':'Final cost for '+label(i),value:i.final||''});
   fin.onchange = () => { i.final = fin.value.trim(); save(); render(); };
@@ -307,6 +307,14 @@ function reschedPanel(i){
 let armed=null;
 function confirmDel(i){ if (armed===i){ armed=null; return true; } armed=i; msg('Tap Delete again to remove “'+label(i)+'”.'); setTimeout(()=>{ if(armed===i) armed=null; },4000); return false; }
 
+function fwdSubject(i,k,nm){ const amt = k==='invoice' ? (i.final||i.cost) : i.cost; return '[Solace] '+nm+': '+(i.who||i.what)+' - '+i.house+(num(amt)!=null?' - '+money(num(amt)):''); }
+async function fwd(i,k,nm){
+  if (k==='proposal' && num(i.cost)==null) { const c = prompt('Proposal amount in dollars (from the proposal):'); if (c===null) return; i.cost = c.trim(); }
+  if (k==='invoice' && num(i.final)==null) { const c = prompt('Invoice amount in dollars:'); if (c===null) return; i.final = c.trim(); }
+  const sub = fwdSubject(i,k,nm); i[k+'Sent'] = ymd(new Date()); save(); render();
+  try { await navigator.clipboard.writeText(sub); msg('Copied: '+sub+'. Now forward the vendor’s '+nm.toLowerCase()+' email to jake@clooco.com and paste that as the subject.'); }
+  catch(e){ msg('Forward the vendor’s email to jake@clooco.com with this subject: '+sub); }
+}
 function weekData(w){
   const k = wkey(w), nw = addDays(w,7);
   const R = {};
@@ -349,8 +357,8 @@ function render(){
   if (document.activeElement!==$('g_note')) $('g_note').value = n.note || '';
   $('pv').textContent = emailText();
   $('subj').textContent = '[Solace] Weekly Project Review and Next Week’s Look-Ahead (Beverly Hills and Malibu) - ' + range(wk);
-  const D2 = weekData(wk); const nf = HOUSES.flatMap(h => D2[h].done.concat(D2[h].next)).reduce((a,i)=>a+(i.invoice?1:0)+(i.proposal?1:0),0);
-  $('att').textContent = nf ? nf+' proposal/invoice file(s) for this review. Download them and attach them to the email.' : '';
+  $('subj').textContent = packetSubject();
+  const sc = schedFor(addDays(wk,7)); $('att').textContent = sc.has ? 'Next week’s staff schedule is included.' : 'No staff schedule saved for next week yet. Fill it in on the Staff Schedule page first.';
 }
 
 const moved = i => { const h = (i.history||[]).slice(-1)[0]; return (h && h.reason && h.reason!=='Not finished' ? h.reason.toLowerCase()+', moved to ' : 'not finished, moved to ')+fmt(i.date)+(h && h.note ? ' ('+h.note+')' : ''); };
@@ -377,7 +385,7 @@ function line(i, kind){
 function emailText(){
   const D = weekData(wk), n = S.notes[wkey(wk)] || {};
   const wkTxt = wk.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});
-  const out = ['Hi Jake, SJC and Elias,','','Here is the weekly project review for '+range(wk)+': every vendor visit, repair and order at each house, what got done, what is moving to next week, and next week’s look-ahead.'];
+  const out = ['Hi Jake, SJC and Elias,','','Here is the Friday packet for '+range(wk)+': every vendor visit, repair and order at each house, what got done, what moved, next week’s look-ahead, and next week’s staff schedule.'];
   const FL = [];
   HOUSES.forEach(h => { const d = D[h];
     d.done.forEach(i => { const q = num(i.cost), f = num(i.final); if (q!=null && f!=null && f > q) FL.push([f > q*1.25 ? 'r' : 'a', TAG[h]+' '+h+': '+(i.who||i.what)+' came in at '+money(f)+', over the '+money(q)+' quote by '+money(f-q)]); });
@@ -385,6 +393,7 @@ function emailText(){
     if (d.open.length) FL.push(['a', TAG[h]+' '+h+': '+d.open.length+' item(s) not marked Done or Not done']);
   });
   if ((n.dec||'').trim()) FL.push(['a','Decision needed (see below)']);
+  { const sc0 = schedFor(addDays(wk,7)); if (!sc0.has) FL.push(['a','Next week’s staff schedule isn’t filled in']); else if (sc0.open.length) FL.push(['a',sc0.open.length+' Main Floor / Upstairs shift(s) next week have nobody']); }
   const DN = HOUSES.map(h => { const d = D[h]; if (!d.done.length) return null; const t = d.done.reduce((a,i)=>a+(costOf(i)||0),0); return '- '+TAG[h]+' '+h+': '+d.done.length+' done'+(t ? ', '+money(t) : '')+' ('+d.done.map(i => i.type==='order' ? i.what : (i.who||i.what)).join(', ')+')'; }).filter(Boolean);
   out.push('','COMPLETED THIS WEEK', ...(DN.length ? DN : ['- Nothing marked done yet']));
   out.push('','FLAGGED THIS WEEK', ...(FL.length ? FL.map(f => '- '+(f[0]==='r'?'URGENT: ':'REVIEW: ')+f[1]) : ['- Nothing flagged']));
@@ -400,9 +409,12 @@ function emailText(){
     if (nxt) out.push('Quoted for next week: '+money(nxt));
     if (d.paper.length) out.push('','PAPERWORK', ...d.paper.map(i=>'- '+(i.who||i.what)+': '+i.paper));
   });
-  const att = HOUSES.flatMap(h => D[h].done.concat(D[h].next)).filter(i => i.invoice||i.proposal);
+  const sc = schedFor(addDays(wk,7));
+  out.push('','=== STAFF SCHEDULE NEXT WEEK ('+range(addDays(wk,7))+') ===', ...(sc.has ? sc.lines : ['- Not filled in yet']));
+  if (sc.has && sc.open.length) out.push('- Open Main Floor / Upstairs shifts: '+sc.open.join(', '));
   out.push('','=== DECISIONS NEEDED ===', (n.dec||'').trim() || 'None');
-  if (att.length) out.push('','=== ATTACHED ===', ...att.flatMap(i => [i.invoice?'- '+fileName(i,'invoice'):null, i.proposal?'- '+fileName(i,'proposal'):null].filter(Boolean)));
+  const fw = HOUSES.flatMap(h => D[h].done.concat(D[h].next, D[h].open)).filter(i => i.proposalSent||i.invoiceSent);
+  if (fw.length) out.push('','=== FORWARDED TO JAKE ===', ...fw.map(i => '- '+(i.who||i.what)+': '+[i.proposalSent?'proposal':null, i.invoiceSent?(i.type==='order'?'receipt':'invoice'):null].filter(Boolean).join(' and ')));
   if ((n.note||'').trim()) out.push('','=== OTHER ===', n.note.trim());
   out.push('','Thank you,','House Manager');
   return out.join('\n');
@@ -421,21 +433,20 @@ $('f').onsubmit = e => { e.preventDefault();
   const i = { id: Date.now().toString(36)+Math.random().toString(36).slice(2,6), type:$('f_type').value, house:$('f_house').value, date:$('f_date').value, time:$('f_time').value, who:$('f_who').value.trim(), what:$('f_what').value.trim(), where:$('f_where').value.trim(), cost:$('f_cost').value.trim(), final:$('f_final').value.trim(), contact:$('f_contact').value.trim(), phone:$('f_phone').value.trim(), email:$('f_email').value.trim(), paper:$('f_paper').value, status:'open', rolled:0, created:ymd(new Date()) };
   if (!i.date || !i.what || (i.type==='vendor' && !i.who)) return msg('Fill in the date, '+(i.type==='vendor'?'vendor and work.':'and what needs fixing.'), true);
   S.items.push(i); save();
-  const pf = $('f_prop').files[0], inf = $('f_inv').files[0];
-  (async () => { if (pf) await attach(i,'proposal',pf); if (inf) await attach(i,'invoice',inf);
-    ['f_time','f_who','f_what','f_where','f_cost','f_final','f_contact','f_phone','f_email','f_prop','f_inv'].forEach(id=>$(id).value=''); $('f_paper').value='';
-    msg('Added: '+label(i)+' on '+fmt(i.date)+'.'); render(); })().catch(()=>msg('Saved, but a file couldn’t be stored. Try attaching it again from the list.', true)); };
+  ['f_time','f_who','f_what','f_where','f_cost','f_final','f_contact','f_phone','f_email'].forEach(id=>$(id).value=''); $('f_paper').value='';
+  msg('Added: '+label(i)+' on '+fmt(i.date)+'.'+(i.cost?' Tap Forward Proposal on it to send the proposal to Jake.':'')); render(); };
 
 const tabs = {week:'p-week', add:'p-add', send:'p-send'};
 Object.keys(tabs).forEach(k => $('t-'+k).onclick = () => { Object.keys(tabs).forEach(j => { $('t-'+j).setAttribute('aria-selected', j===k); $(tabs[j]).hidden = j!==k; }); msg(''); render(); });
 const go = n => { wk = addDays(wk,7*n); msg(''); render(); };
 $('prev').onclick = () => go(-1); $('next').onclick = () => go(1); $('now').onclick = () => { wk = monday(new Date()); msg(''); render(); };
 
-$('mail').onclick = () => {
+$('mail').onclick = async () => {
   const D = weekData(wk); const unmarked = HOUSES.reduce((a,h)=>a+D[h].open.length,0);
-  const url = 'mailto:'+TO.join(',')+'?subject='+encodeURIComponent('[Solace] Weekly Project Review and Next Week’s Look-Ahead (Beverly Hills and Malibu) - '+range(wk))+'&body='+encodeURIComponent(emailText());
-  location.href = url;
-  msg(unmarked ? 'Email opened. Note: '+unmarked+' item(s) still aren’t marked Done or Not done.' : 'Email opened. Check it and send.', !!unmarked);
+  let body = emailText(); try { body += '\n\n\nSOLACE DATA (backup for the Project Review and Staff Schedule pages, do not edit)\n' + await packData(); } catch(e){}
+  location.href = 'mailto:'+TO.join(',')+'?subject='+encodeURIComponent(packetSubject())+'&body='+encodeURIComponent(body);
+  try { localStorage.setItem('solace-sent:packet', ymd(wk)); } catch(e){}
+  msg(unmarked ? 'Email opened. Note: '+unmarked+' item(s) still aren’t marked Done or Not done. Next: tap 2. Schedule to Security.' : 'Email opened. Check it and send. Next: tap 2. Schedule to Security.', !!unmarked);
 };
 $('copy').onclick = async () => { try { await navigator.clipboard.writeText(emailText()); msg('Copied. Paste it into an email to Jake, SJC and Elias.'); } catch(e){ msg('Couldn’t copy. Select the preview text and copy it.', true); } };
 
@@ -463,18 +474,79 @@ $('pdf').onclick = async () => { let b; try { b = SolaceTextPdf('Weekly Project 
       if (/^(COMPLETED|DONE) THIS WEEK$/.test(sec) && (/^- /.test(t) && !/Nothing marked/.test(t) && t !== '- None' || /^Total this week/.test(t))) return G;
       return null; }; })()); } catch(e){ return msg('The PDF tool is still loading. Check the internet connection and try again.', true); }
   msg(SolaceSaved(await SolaceSave('Weekly Project Review '+ymd(wk)+'.pdf', b, 'pdf'), 'PDF')); };
-$('files').onclick = async () => { const D = weekData(wk); const its = HOUSES.flatMap(h => D[h].done.concat(D[h].next)); let n=0;
-  for (const i of its) for (const k of ['invoice','proposal']) if (i[k]) { const f = await fget(i.id+':'+k); if (f) { download(fileName(i,k), f.blob); n++; await new Promise(r=>setTimeout(r,400)); } }
-  msg(n ? n+' file(s) downloaded. Attach them to the email.' : 'No proposals or invoices on this week’s items yet.', !n); };
-const b64 = blob => new Promise(r=>{ const fr=new FileReader(); fr.onload=()=>r(fr.result); fr.readAsDataURL(blob); });
-$('backup').onclick = async () => { const all = await fall().catch(()=>({})); const files = {}; for (const k in all) files[k] = {name:all[k].name, type:all[k].type, data: await b64(all[k].blob)};
-  msg(SolaceSaved(await SolaceSave('Solace Project Review Backup '+ymd(new Date())+'.json', new Blob([JSON.stringify({...S, files})],{type:'application/json'}), 'json'), 'Backup (with proposals, invoices and receipts)')); };
-$('restore').onchange = async e => { const f = e.target.files[0]; if (!f) return; try { const d = JSON.parse(await f.text()); if (!d || !Array.isArray(d.items)) throw 0; S = {items:d.items, notes:d.notes||{}}; save();
-  for (const k in (d.files||{})) { const x = d.files[k]; const blob = await (await fetch(x.data)).blob(); await fput(k,{name:x.name,type:x.type,blob}); }
-  render(); msg('Backup restored.'); } catch(er){ msg('That file isn’t a Solace backup.', true); } e.target.value=''; };
+const COLS = [['rm','Beverly Hills','Main Floor AM'],['ru','Beverly Hills','Upstairs AM'],['rf','Beverly Hills','Filler'],['re','Beverly Hills','Event support'],['rp','Beverly Hills','Evening PM'],['ma','Malibu','AM'],['mp','Malibu','PM']];
+const DAYN = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+function schedFor(w){
+  let d = null; try { d = JSON.parse(localStorage.getItem('solace-staff-schedule:weeks/'+ymd(w))); } catch(e){}
+  let TOL = []; try { TOL = JSON.parse(localStorage.getItem('solace-timeoff')) || []; } catch(e){}
+  const lines = [], open = [];
+  for (let k=0;k<7;k++){ const day = addDays(w,k), ds = ymd(day);
+    const on = COLS.map(c => { const v = d && d.cells && d.cells['d'+k+'_'+c[0]]; if (!v && k<7 && (c[0]==='rm'||c[0]==='ru') && d) open.push(DAYN[k]+' '+c[2]); return v ? (c[1]==='Malibu'?'[MB] ':'[BH] ')+c[2]+': '+v : null; }).filter(Boolean);
+    const off = TOL.filter(t => t.from && t.from<=ds && (t.to||t.from)>=ds).map(t => t.emp);
+    lines.push('- '+DAYN[k]+' '+day.toLocaleDateString('en-US',{month:'short',day:'numeric'})+': '+(on.length?on.join('; '):'nobody scheduled')+(off.length?' | Off: '+off.join(', '):''));
+  }
+  return { has: !!(d && d.cells && Object.values(d.cells).some(Boolean)), lines, open };
+}
+const packetSubject = () => '[Solace] Friday Packet: Weekly Project Review and Staff Schedule (Beverly Hills and Malibu) - '+range(wk);
+function visitsNext(){ return S.items.filter(i => i.status!=='done' && inWeek(i.date, addDays(wk,7))).sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||''))); }
+$('secmail').onclick = () => {
+  const sec = SolaceSecurity.get(); const nw = addDays(wk,7); const sc = schedFor(nw);
+  const v = visitsNext().map(i => '- '+fmt(i.date)+(i.time?' '+t12(i.time):'')+' · '+TAG[i.house]+' '+i.house+' · '+(i.who||i.what)+(i.who?' ('+i.what+')':'')+(i.where?' · '+i.where:''));
+  const body = ['Hi,','','Here is next week’s staff schedule and vendor visits for '+range(nw)+'.','','STAFF ON DUTY', ...(sc.has?sc.lines:['- Not filled in yet']),'','VENDOR VISITS (please add to the gate list)', ...(v.length?v:['- None booked yet']),'','Any change during the week comes as a Schedule Change email.','','Thank you,','House Manager'].join('\n');
+  location.href = 'mailto:'+(sec||'')+'?cc=jake@clooco.com&subject='+encodeURIComponent('[Solace] Staff Schedule and Vendor Visits (Beverly Hills and Malibu) - '+range(nw))+'&body='+encodeURIComponent(body);
+  try { localStorage.setItem('solace-sent:security', ymd(wk)); } catch(e){}
+  msg(sec ? 'Email opened to security, with Jake copied. No costs are included.' : 'Email opened. Add the security supervisor’s email in the To line (save it on the Staff Schedule page so it fills in next time).', !sec);
+};
+// backup carried in the Friday Packet
+async function packData(){
+  const cut = ymd(addDays(wk,-70));
+  const items = S.items.filter(i => i.status!=='done' || i.date >= cut);
+  const notes = {}; Object.keys(S.notes||{}).filter(k => k >= cut).forEach(k => notes[k] = S.notes[k]);
+  const sched = {}; for (let n=-4;n<=2;n++){ const k = 'solace-staff-schedule:weeks/'+ymd(addDays(wk,7*n)); const v = localStorage.getItem(k); if (v) sched[k] = v; }
+  const data = JSON.stringify({v:1, items, notes, sched, timeoff: localStorage.getItem('solace-timeoff')||'[]', security: SolaceSecurity.get()});
+  const cs = new Blob([data]).stream().pipeThrough(new CompressionStream('deflate-raw'));
+  const buf = new Uint8Array(await new Response(cs).arrayBuffer()); let bin=''; buf.forEach(b => bin += String.fromCharCode(b));
+  return btoa(bin).replace(/(.{76})/g,'$1\n');
+}
+async function unpack(txt){
+  const b64 = txt.replace(/^[\s\S]*?SOLACE DATA[^\n]*\n/,'').replace(/[^A-Za-z0-9+/=]/g,'');
+  const bin = atob(b64); const buf = new Uint8Array(bin.length); for (let k=0;k<bin.length;k++) buf[k]=bin.charCodeAt(k);
+  const ds = new Blob([buf]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+  return JSON.parse(await new Response(ds).text());
+}
+$('restoreBtn').onclick = () => { $('restoreBox').hidden = !$('restoreBox').hidden; };
+$('restoreGo').onclick = async () => { try { const d = await unpack($('restoreTxt').value); if (!d || !Array.isArray(d.items)) throw 0;
+  const ids = new Set(d.items.map(i=>i.id)); S.items = d.items.concat(S.items.filter(i => !ids.has(i.id))); S.notes = Object.assign({}, S.notes, d.notes); save();
+  Object.entries(d.sched||{}).forEach(([k,v]) => localStorage.setItem(k,v)); if (d.timeoff) localStorage.setItem('solace-timeoff', d.timeoff); if (d.security) SolaceSecurity.set(d.security);
+  $('restoreTxt').value=''; $('restoreBox').hidden = true; render(); msg('Restored '+d.items.length+' jobs and the staff schedule from Jake’s email.'); }
+  catch(e){ msg('That doesn’t look like the SOLACE DATA block. Copy everything after “SOLACE DATA” in the Friday Packet email.', true); } };
+// Outlook invite drop
+function parseIcs(t){
+  t = t.replace(/\r?\n[ \t]/g,''); const ev = (t.match(/BEGIN:VEVENT[\s\S]*?END:VEVENT/)||[''])[0]; if (!ev) return null;
+  const g = k => { const m = ev.match(new RegExp('^'+k+'(?:;[^:\\n]*)?:(.*)$','m')); return m ? m[1].replace(/\\n/g,'\n').replace(/\\([,;\\])/g,'$1').trim() : ''; };
+  const ds = g('DTSTART'); let date='', time='';
+  const m = ds.match(/^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2}))?(Z)?/);
+  if (m){ let dt = new Date(+m[1], +m[2]-1, +m[3], +(m[4]||0), +(m[5]||0));
+    if (m[6]) dt = new Date(Date.UTC(+m[1], +m[2]-1, +m[3], +(m[4]||0), +(m[5]||0)));
+    date = ymd(dt); if (m[4]) time = pad(dt.getHours())+':'+pad(dt.getMinutes()); }
+  const org = g('ORGANIZER'); const em = (org.match(/mailto:([^\s;]+)/i)||[])[1]||'';
+  const cn = (ev.match(/ORGANIZER;[^:\n]*CN="?([^";:\n]+)/)||[])[1]||'';
+  return { summary: g('SUMMARY'), location: g('LOCATION'), date, time, email: em, contact: cn };
+}
+async function useIcs(file){ if (!file) return; try { const x = parseIcs(await file.text()); if (!x || !x.date) throw 0;
+  $('f_type').value='vendor'; $('f_date').value=x.date; $('f_time').value=x.time; $('f_what').value=x.summary; $('f_email').value=x.email; $('f_contact').value=x.contact;
+  const loc = (x.location||'').toLowerCase(); if (/malibu|cove colony/.test(loc)) $('f_house').value='Malibu'; else if (/roxbury|beverly/.test(loc)) $('f_house').value='Beverly Hills';
+  if (!$('f_who').value && x.contact) $('f_who').value = x.contact;
+  msg('Filled in from the invite: '+(x.summary||'visit')+' on '+fmt(x.date)+'. Check the vendor name and house, then tap Add It.'); }
+  catch(e){ msg('That file isn’t a calendar invite (.ics).', true); } $('f_ics').value=''; }
+$('f_ics').onchange = e => useIcs(e.target.files[0]);
+const dz = $('dropzone'); ['dragover','dragenter'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.add('over'); }));
+['dragleave','drop'].forEach(ev => dz.addEventListener(ev, () => dz.classList.remove('over')));
+dz.addEventListener('drop', e => { e.preventDefault(); useIcs(e.dataTransfer.files[0]); });
 
 $('f_date').value = ymd(new Date());
 render();
+if (location.hash === '#send') $('t-send').click();
 })();
 </script>
 </body>

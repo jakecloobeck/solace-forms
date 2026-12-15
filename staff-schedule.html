@@ -60,7 +60,7 @@ td.dup select{border:2px solid var(--red);color:var(--red);font-weight:700}
   <div class="nav" style="border:0;margin-top:0;padding-top:0">
     <button type="button" id="copy">Copy last week</button>
     <button type="button" class="go" id="ics">1. Download calendar file</button>
-    <button type="button" class="go" id="mail">2. Email it to Jake, SJC &amp; Security</button>
+    <button type="button" class="go" id="mail">2. Email it to Security (Jake copied)</button>
     <button type="button" id="pdf">Save as PDF</button>
     <span id="load">Loading...</span>
   </div>
@@ -362,10 +362,10 @@ $('mail').onclick = () => {
   const list = shifts(); if (!list.length) return msg('Nobody is scheduled this week yet.', true);
   const lines = DAYS.map((d,i) => { const on = COLS.map(c => { const v = (doc.cells||{})['d'+i+'_'+c[0]]; return v ? '  ' + (c[1] === 'Malibu' ? '[MB] ' : '[BH] ') + c[1] + ' ' + c[2] + ' (' + hm(c[4]) + '–' + hm(c[5]) + '): ' + v : null; }).filter(Boolean); const off = (doc.off||{})['d'+i]; const tos = offOn(dayDate(i));
     return d + ' ' + label(dayDate(i)) + '\n' + (on.length ? on.join('\n') : '  Nobody scheduled') + (tos.length ? '\n  Off: ' + tos.map(t => t.emp + ' (' + t.type + (t.cover ? ', covered by ' + t.cover : '') + ')').join(', ') : '') + (off ? '\n  Notes: ' + off : ''); });
-  const to = TO.concat(secMail() ? [secMail()] : []).join(',');
-  const body = 'Hi Jake, SJC and Security,\n\nHere is who is on duty for the ' + $('wk').textContent.replace('Week of','week of') + '. The calendar file is attached; open it to add the shifts to your calendar.\n\n' + lines.join('\n\n') + '\n\nThank you,\nHouse Manager';
-  const url = 'mailto:' + to + '?subject=' + encodeURIComponent('[Solace] Staff Schedule (Beverly Hills and Malibu) - ' + (() => { const e = dayDate(6), o = {month:'short',day:'numeric'}; return wk.toLocaleDateString('en-US',o) + ' to ' + e.toLocaleDateString('en-US',o) + ', ' + e.getFullYear(); })()) + '&body=' + encodeURIComponent(body);
-  if (!secMail()) msg('Add the security email above so L4S gets it too.', true); else msg('Email opened. Attach the calendar file and send.');
+  const to = (secMail() || '') + '?cc=jake@clooco.com&';
+  const body = 'Hi,\n\nHere is who is on duty for the ' + $('wk').textContent.replace('Week of','week of') + '. The calendar file is attached; open it to add the shifts to your calendar.\n\n' + lines.join('\n\n') + '\n\nThank you,\nHouse Manager';
+  const url = 'mailto:' + to + 'subject=' + encodeURIComponent('[Solace] Staff Schedule (Beverly Hills and Malibu) - ' + (() => { const e = dayDate(6), o = {month:'short',day:'numeric'}; return wk.toLocaleDateString('en-US',o) + ' to ' + e.toLocaleDateString('en-US',o) + ', ' + e.getFullYear(); })()) + '&body=' + encodeURIComponent(body);
+  if (!secMail()) msg('Add the security email above, or type it in the To line. Jake and SJC get the schedule in the Friday Packet.', true); else msg('Email opened to security with Jake copied. Attach the calendar file and send. Jake and SJC also get the schedule in the Friday Packet.');
   const a = document.createElement('a'); a.href = url; document.body.append(a); a.click(); a.remove();
 };
 build(); toRender(); fill();

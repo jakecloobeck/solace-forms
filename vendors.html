@@ -243,6 +243,7 @@ function render(){
 }
 document.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { filt = b.dataset.f; document.querySelectorAll('[data-f]').forEach(x => x.classList.toggle('on', x === b)); render(); });
 $('q').oninput = render;
+if (new URLSearchParams(location.search).get('f') === 'need') { filt = 'need'; document.querySelectorAll('[data-f]').forEach(x => x.classList.toggle('on', x.dataset.f === 'need')); }
 $('docs').append(el('div',null, ...DOCS.map((t,k) => el('label',{class:'rb',style:'display:flex;gap:8px;align-items:center;font-weight:500;margin:4px 0'}, el('input',{type:'checkbox',id:'d'+k,style:'position:static;opacity:1;width:20px;height:20px;min-height:0'}), t))));
 $('send').onclick = () => { const co = val('co'); if (!co) return msg('Enter the company name.', true);
   const got = DOCS.filter((t,k) => $('d'+k).checked), miss = DOCS.filter((t,k) => !$('d'+k).checked);

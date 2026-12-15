@@ -102,6 +102,13 @@ fieldset{border:0;margin:0;padding:0}
 .sec.bh{border-left:5px solid #0C447C}.sec.mb{border-left:5px solid #378ADD}
 @media (prefers-color-scheme:dark){.hs.bh,.hcol.bh{color:#85B7EB}.hs.mb,.hcol.mb{color:#9fd0ff}}
 :root[data-theme=dark] .hs.bh{color:#85B7EB} :root[data-theme=dark] .hs.mb{color:#9fd0ff}
+.page .vrow .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.page .vc{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:2px 10px;font-size:13px;border:1px solid var(--line)}
+.page .vc b{font-weight:800}
+.page .vc.ok{background:#e6f4ea;color:#15733c;border-color:#b7dfc4} .page .vc.no{background:#fde8e8;color:#b91c1c;border-color:#f3c1c1}
+.page .vc.warn{background:#fff1dc;color:#b45f00;border-color:#f3d4a6} .page .vc.na{color:var(--mut)}
+.page .item.w-na{opacity:.75} .page .vrow .m{color:var(--mut)!important;font-weight:400!important}
+.page button.on{background:var(--accbg);color:var(--accink);border-color:var(--acc)}
 .page .btnrow{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}
 .page .btnrow button{flex:0 0 auto}
 @media(max-width:700px){.page .nav .wk{flex-basis:100%;margin-right:0} .page .rating{grid-template-columns:1fr} .page .sec,.page .out{padding:16px}}
