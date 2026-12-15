@@ -84,6 +84,18 @@ fieldset{border:0;margin:0;padding:0}
 .page .out h3{margin:0 0 6px;font-size:15px}
 .page .out p{margin:0 0 14px}
 .page .out pre{margin:0;max-height:480px}
+.page .autobox{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.page .autohd{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mut);margin-bottom:10px}
+.page .autohd .sm{margin-left:auto}
+.page .tag{background:var(--accbg);color:var(--accink);font-weight:700;font-size:12px;border-radius:999px;padding:2px 9px}
+.page .g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 18px}
+.page .autonote{margin:8px 0 0;font-size:13px;color:var(--mut)}
+@media(max-width:700px){.page .g3{grid-template-columns:1fr}}
+.page .item.w-u{border-left:5px solid #b91c1c} .page .item.w-u .m{color:#b91c1c;font-weight:600}
+.page .item.w-n{border-left:5px solid #b45f00} .page .item.w-n .m{color:#b45f00;font-weight:600}
+.page .item.w-g{border-left:5px solid #2f7d4f}
+.page .rb input[value="Unsatisfactory"]:checked+span{background:#fde8e8;color:#b91c1c;border-color:#b91c1c}
+.page .rb input[value="Needs Improvement"]:checked+span{background:#fff1dc;color:#b45f00;border-color:#b45f00}
 .page .btnrow{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}
 .page .btnrow button{flex:0 0 auto}
 @media(max-width:700px){.page .nav .wk{flex-basis:100%;margin-right:0} .page .rating{grid-template-columns:1fr} .page .sec,.page .out{padding:16px}}
@@ -107,7 +119,7 @@ window.SolaceSave = async function (name, blob, kind) {
 window.SolaceSaved = function (r, what) {
   return r === 'saved' ? what + ' saved to the folder you picked.' : r === 'cancel' ? 'Not saved.' : what + ' downloaded to the Downloads folder.';
 };
-window.SolaceTextPdf = function (title, subtitle, text) {
+window.SolaceTextPdf = function (title, subtitle, text, colorOf) {
   if (!window.jspdf) throw new Error('nopdf');
   const doc = new window.jspdf.jsPDF({ unit: 'pt', format: 'letter' });
   const W = 612, M = 54, B = 742; let y = 56;
@@ -122,6 +134,7 @@ window.SolaceTextPdf = function (title, subtitle, text) {
     const head = /^===/.test(line) || (/^[A-Z0-9 ()'&/,.-]{4,}$/.test(line.trim()) && line.trim() === line.trim().toUpperCase() && /[A-Z]/.test(line));
     const t = line.replace(/^=== | ===$/g, '');
     doc.setFont('helvetica', head ? 'bold' : 'normal'); doc.setFontSize(head ? (line.startsWith('===') ? 12 : 10) : 10); doc.setTextColor(head ? 17 : 40);
+    const cc = colorOf && colorOf(line); if (cc) { doc.setTextColor(...cc); if (!head) doc.setFont('helvetica', 'bold'); }
     if (head && line.startsWith('===')) y += 4;
     const ind = /^\s+/.test(line) ? 14 : 0;
     const parts = t.trim() ? doc.splitTextToSize(t.trim(), W - M * 2 - ind) : [''];
@@ -204,8 +217,20 @@ function restore(){ let d = {}; try { d = JSON.parse(localStorage.getItem(KEY())
   if (!$('b_name').value) $('b_name').value = localStorage.getItem('solace-security-name') || ''; }
 const or = (v, d) => v || d;
 const subject = () => '[Solace] Security Weekly (Roxbury and Malibu) - ' + range(wk);
+const RED = [185,28,28], AMB = [180,95,0];
+function flags(){ const F = [];
+  if (val('r_sys') === 'Issues') F.push(['r','Systems issue at Roxbury' + (val('r_sys_n') ? ': ' + val('r_sys_n') : '')]);
+  if (val('r_inc')) F.push(['r','Incident at Roxbury: ' + val('r_inc')]);
+  if (val('r_vend') === 'No') F.push(['a','Vendors did not match the vendor calendar' + (val('r_vend_n') ? ': ' + val('r_vend_n') : '')]);
+  if (val('r_found')) F.push(['a','Found on rounds: ' + val('r_found')]);
+  if (val('r_unusual')) F.push(['a','Unusual at the gate: ' + val('r_unusual')]);
+  if (val('b_dec')) F.push(['a','Decision needed: ' + val('b_dec')]);
+  return F; }
 function body(){
-  const L = ['Hi Jake and SJC,','','Here is this week’s security update from Lions 4 Security for ' + range(wk) + '.','','=== ROXBURY ===','',
+  const FL = flags();
+  const L = ['Hi Jake and SJC,','','Here is this week’s security update from Lions 4 Security for ' + range(wk) + '.','',
+    ...(FL.length ? ['FLAGGED THIS WEEK', ...FL.map(f => '- ' + (f[0] === 'r' ? 'URGENT: ' : 'REVIEW: ') + f[1]), ''] : ['FLAGGED THIS WEEK','- Nothing flagged','']),
+    '=== ROXBURY ===','',
     'INCIDENTS','- ' + or(val('r_inc'),'None'),'',
     'ROUNDS AND LOCK-UP','- Rounds per shift: ' + or(val('r_rounds'),'[not entered]'),'- Anything found: ' + or(val('r_found'),'None'),'',
     'ACCESS AND VISITORS','- Envoy check-ins: ' + or(val('r_env'),'[not entered]'),'- Anything unusual: ' + or(val('r_unusual'),'None'),
@@ -225,7 +250,7 @@ const go = n => { wk = addDays(wk, 7*n); restore(); render(); msg(''); };
 $('prev').onclick = () => go(-1); $('next').onclick = () => go(1); $('now').onclick = () => { wk = monday(new Date()); restore(); render(); msg(''); };
 $('send').onclick = () => { const miss = ['r_rounds','r_env','r_vend','r_sys'].filter(i => !val(i)); openMail(TO, subject(), body()); msg(miss.length ? 'Email opened. Some numbers were left blank; they show as [not entered].' : 'Email opened. Check it and send.', !!miss.length); };
 $('copy').onclick = async () => { try { await navigator.clipboard.writeText(body()); msg('Copied.'); } catch(e){ msg('Couldn’t copy. Select the preview and copy it.', true); } };
-$('pdf').onclick = async () => { let b; try { b = SolaceTextPdf('Security Weekly', range(wk) + ' - Lions 4 Security', body().split('\n').slice(3, -3).join('\n')); } catch(e){ return msg('The PDF tool is still loading. Check the internet connection.', true); } msg(SolaceSaved(await SolaceSave('Security Weekly ' + ymd(wk) + '.pdf', b, 'pdf'), 'PDF')); };
+$('pdf').onclick = async () => { let b; try { b = SolaceTextPdf('Security Weekly', range(wk) + ' - Lions 4 Security', body().split('\n').slice(3, -3).join('\n'), line => /^- URGENT:/.test(line) ? RED : /^- REVIEW:/.test(line) ? AMB : null); } catch(e){ return msg('The PDF tool is still loading. Check the internet connection.', true); } msg(SolaceSaved(await SolaceSave('Security Weekly ' + ymd(wk) + '.pdf', b, 'pdf'), 'PDF')); };
 let armed = false; $('clear').onclick = () => { if (!armed) { armed = true; $('clear').textContent = 'Tap again to clear'; setTimeout(() => { armed = false; $('clear').textContent = 'Clear This Week'; }, 4000); return; } armed = false; $('clear').textContent = 'Clear This Week'; try { localStorage.removeItem(KEY()); } catch(e){} restore(); render(); msg('Cleared.'); };
 restore(); render();
 

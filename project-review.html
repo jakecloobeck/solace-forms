@@ -74,7 +74,7 @@ window.SolaceSave = async function (name, blob, kind) {
 window.SolaceSaved = function (r, what) {
   return r === 'saved' ? what + ' saved to the folder you picked.' : r === 'cancel' ? 'Not saved.' : what + ' downloaded to the Downloads folder.';
 };
-window.SolaceTextPdf = function (title, subtitle, text) {
+window.SolaceTextPdf = function (title, subtitle, text, colorOf) {
   if (!window.jspdf) throw new Error('nopdf');
   const doc = new window.jspdf.jsPDF({ unit: 'pt', format: 'letter' });
   const W = 612, M = 54, B = 742; let y = 56;
@@ -89,6 +89,7 @@ window.SolaceTextPdf = function (title, subtitle, text) {
     const head = /^===/.test(line) || (/^[A-Z0-9 ()'&/,.-]{4,}$/.test(line.trim()) && line.trim() === line.trim().toUpperCase() && /[A-Z]/.test(line));
     const t = line.replace(/^=== | ===$/g, '');
     doc.setFont('helvetica', head ? 'bold' : 'normal'); doc.setFontSize(head ? (line.startsWith('===') ? 12 : 10) : 10); doc.setTextColor(head ? 17 : 40);
+    const cc = colorOf && colorOf(line); if (cc) { doc.setTextColor(...cc); if (!head) doc.setFont('helvetica', 'bold'); }
     if (head && line.startsWith('===')) y += 4;
     const ind = /^\s+/.test(line) ? 14 : 0;
     const parts = t.trim() ? doc.splitTextToSize(t.trim(), W - M * 2 - ind) : [''];
@@ -331,6 +332,14 @@ function emailText(){
   const D = weekData(wk), n = S.notes[wkey(wk)] || {};
   const wkTxt = wk.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});
   const out = ['Hi Jake, SJC and Elias,','','Here is the weekly project review for '+range(wk)+': every vendor visit, repair and order at each house, what got done, what is moving to next week, and next week’s look-ahead.'];
+  const FL = [];
+  HOUSES.forEach(h => { const d = D[h];
+    d.done.forEach(i => { const q = num(i.cost), f = num(i.final); if (q!=null && f!=null && f > q) FL.push([f > q*1.25 ? 'r' : 'a', h+': '+(i.who||i.what)+' came in at '+money(f)+', over the '+money(q)+' quote by '+money(f-q)]); });
+    d.rolled.forEach(i => FL.push([(i.rolled||0) >= 2 ? 'r' : 'a', h+': '+(i.who ? i.who+' - ' : '')+i.what+' not finished'+((i.rolled||0) >= 2 ? ', rolled '+i.rolled+' weeks' : ', moved to next week')]));
+    if (d.open.length) FL.push(['a', h+': '+d.open.length+' item(s) not marked Done or Not done']);
+  });
+  if ((n.dec||'').trim()) FL.push(['a','Decision needed (see below)']);
+  out.push('','FLAGGED THIS WEEK', ...(FL.length ? FL.map(f => '- '+(f[0]==='r'?'URGENT: ':'REVIEW: ')+f[1]) : ['- Nothing flagged']));
   HOUSES.forEach(h => {
     const d = D[h];
     const rolled = d.rolled.slice().sort((a,b)=>(b.rolled||0)-(a.rolled||0));
@@ -398,7 +407,7 @@ $('ics').onclick = () => {
   L.push('END:VCALENDAR');
   SolaceSave('Vendors Next Week '+ymd(addDays(wk,7))+'.ics', new Blob([L.map(fold).join('\r\n')+'\r\n'],{type:'text/calendar'}), 'ics').then(r => msg(r==='cancel' ? 'Not saved.' : 'Calendar file saved ('+nx.length+' vendor visits). Send it to security with Friday’s staff schedule.'));
 };
-$('pdf').onclick = async () => { let b; try { b = SolaceTextPdf('Weekly Project Review & Look-Ahead', range(wk), emailText().split('\n').slice(3, -3).join('\n')); } catch(e){ return msg('The PDF tool is still loading. Check the internet connection and try again.', true); }
+$('pdf').onclick = async () => { let b; try { b = SolaceTextPdf('Weekly Project Review & Look-Ahead', range(wk), emailText().split('\n').slice(3, -3).join('\n'), line => /^- URGENT:/.test(line) ? [185,28,28] : /^- REVIEW:/.test(line) ? [180,95,0] : null); } catch(e){ return msg('The PDF tool is still loading. Check the internet connection and try again.', true); }
   msg(SolaceSaved(await SolaceSave('Weekly Project Review '+ymd(wk)+'.pdf', b, 'pdf'), 'PDF')); };
 $('files').onclick = async () => { const D = weekData(wk); const its = HOUSES.flatMap(h => D[h].done.concat(D[h].next)); let n=0;
   for (const i of its) for (const k of ['invoice','proposal']) if (i[k]) { const f = await fget(i.id+':'+k); if (f) { download(fileName(i,k), f.blob); n++; await new Promise(r=>setTimeout(r,400)); } }

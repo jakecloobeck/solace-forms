@@ -84,6 +84,18 @@ fieldset{border:0;margin:0;padding:0}
 .page .out h3{margin:0 0 6px;font-size:15px}
 .page .out p{margin:0 0 14px}
 .page .out pre{margin:0;max-height:480px}
+.page .autobox{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.page .autohd{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mut);margin-bottom:10px}
+.page .autohd .sm{margin-left:auto}
+.page .tag{background:var(--accbg);color:var(--accink);font-weight:700;font-size:12px;border-radius:999px;padding:2px 9px}
+.page .g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 18px}
+.page .autonote{margin:8px 0 0;font-size:13px;color:var(--mut)}
+@media(max-width:700px){.page .g3{grid-template-columns:1fr}}
+.page .item.w-u{border-left:5px solid #b91c1c} .page .item.w-u .m{color:#b91c1c;font-weight:600}
+.page .item.w-n{border-left:5px solid #b45f00} .page .item.w-n .m{color:#b45f00;font-weight:600}
+.page .item.w-g{border-left:5px solid #2f7d4f}
+.page .rb input[value="Unsatisfactory"]:checked+span{background:#fde8e8;color:#b91c1c;border-color:#b91c1c}
+.page .rb input[value="Needs Improvement"]:checked+span{background:#fff1dc;color:#b45f00;border-color:#b45f00}
 .page .btnrow{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}
 .page .btnrow button{flex:0 0 auto}
 @media(max-width:700px){.page .nav .wk{flex-basis:100%;margin-right:0} .page .rating{grid-template-columns:1fr} .page .sec,.page .out{padding:16px}}
@@ -107,7 +119,7 @@ window.SolaceSave = async function (name, blob, kind) {
 window.SolaceSaved = function (r, what) {
   return r === 'saved' ? what + ' saved to the folder you picked.' : r === 'cancel' ? 'Not saved.' : what + ' downloaded to the Downloads folder.';
 };
-window.SolaceTextPdf = function (title, subtitle, text) {
+window.SolaceTextPdf = function (title, subtitle, text, colorOf) {
   if (!window.jspdf) throw new Error('nopdf');
   const doc = new window.jspdf.jsPDF({ unit: 'pt', format: 'letter' });
   const W = 612, M = 54, B = 742; let y = 56;
@@ -122,6 +134,7 @@ window.SolaceTextPdf = function (title, subtitle, text) {
     const head = /^===/.test(line) || (/^[A-Z0-9 ()'&/,.-]{4,}$/.test(line.trim()) && line.trim() === line.trim().toUpperCase() && /[A-Z]/.test(line));
     const t = line.replace(/^=== | ===$/g, '');
     doc.setFont('helvetica', head ? 'bold' : 'normal'); doc.setFontSize(head ? (line.startsWith('===') ? 12 : 10) : 10); doc.setTextColor(head ? 17 : 40);
+    const cc = colorOf && colorOf(line); if (cc) { doc.setTextColor(...cc); if (!head) doc.setFont('helvetica', 'bold'); }
     if (head && line.startsWith('===')) y += 4;
     const ind = /^\s+/.test(line) ? 14 : 0;
     const parts = t.trim() ? doc.splitTextToSize(t.trim(), W - M * 2 - ind) : [''];
@@ -150,12 +163,14 @@ window.SolaceSecurity = {
 <div class="nav"><div class="wk" id="mo">Month</div><button type="button" id="prev">← Prev</button><button type="button" id="now">This month</button><button type="button" id="next">Next →</button></div>
 <div class="sum" id="sum"></div>
 <div class="sec"><h2 id="fh">Review a Housekeeper</h2><form id="f" onsubmit="return false"><div class="grid">
-  <div><label for="emp">Housekeeper</label><select id="emp"></select></div>
-  <div><label for="shift">Main shift</label><select id="shift"><option value="">Choose</option><option>Main Floor AM</option><option>Upstairs AM</option><option>Filler</option><option>Evening PM</option><option>Event support</option><option>Malibu</option></select></div>
-  <div><label for="days">Days scheduled / worked</label><input id="days" placeholder="e.g. 20 / 19"></div>
-  <div><label for="late">Late arrivals</label><input id="late" inputmode="numeric" placeholder="0"></div>
+  <div class="full"><label for="emp">Housekeeper</label><select id="emp"></select></div>
+  <div class="full autobox"><div class="autohd"><span class="tag">Auto</span> From the Staff Schedule and Time Off log <button type="button" class="sm" id="recalc">Recalculate</button></div>
+    <div class="g3"><div><label for="days_s">Days scheduled</label><input id="days_s" inputmode="numeric"></div>
+    <div><label for="days_w">Days worked</label><input id="days_w" inputmode="numeric"></div>
+    <div><label for="off">Time off taken</label><input id="off" placeholder="None"></div></div>
+    <p class="autonote" id="autonote"></p></div>
+  <div><label for="late">Late arrivals <span class="hint">(from Gusto)</span></label><input id="late" inputmode="numeric" placeholder="0"></div>
   <div><label for="logs">Check-off duties done / scheduled</label><input id="logs" placeholder="e.g. 410 / 420"></div>
-  <div><label for="off">Time off taken</label><input id="off" placeholder="blank = None"></div>
   <div><label for="missed">Most-missed duties</label><input id="missed" placeholder="blank = None"></div>
   <div><label for="inc">Incident reports or warnings</label><input id="inc" placeholder="blank = None"></div>
   <div class="full" id="rates"></div>
@@ -195,7 +210,7 @@ $('emp').append(el('option',{value:'',text:'Choose'}), ...EMP.map(n => el('optio
 AREAS.forEach(a => $('rates').append(el('div',{class:'rating'}, el('label',null, a[1], el('span',{class:'hint',text:a[2]})), radios('r_'+a[0], RATE))));
 $('lg_box').append(radios('lg',['Met','Partly met','Not met','No goals last month']));
 $('ov_box').append(radios('ov',RATE));
-const F = ['emp','shift','days','late','logs','off','missed','inc','ex','lg','ov','goals','ec','by', ...AREAS.map(a => 'r_'+a[0])];
+const F = ['emp','days_s','days_w','late','logs','off','missed','inc','ex','lg','ov','goals','ec','by', ...AREAS.map(a => 'r_'+a[0])];
 let mo = new Date(); mo = new Date(mo.getFullYear(), mo.getMonth() - (mo.getDate() <= 10 ? 1 : 0), 1);
 const mkey = () => mo.getFullYear()+'-'+pad(mo.getMonth()+1);
 const mname = () => mo.toLocaleDateString('en-US',{month:'long',year:'numeric'});
@@ -210,21 +225,62 @@ const or = (v,d) => v || d;
 const flagged = r => r.ov === 'Unsatisfactory' || AREAS.some(a => r['r_'+a[0]] === 'Unsatisfactory');
 const nis = r => AREAS.filter(a => r['r_'+a[0]] === 'Needs Improvement').map(a => a[1]);
 function prevNI(r){ const p = new Date(mo.getFullYear(), mo.getMonth()-1, 1); const pk = p.getFullYear()+'-'+pad(p.getMonth()+1); const pr = (S[pk]||{})[r.emp]; if (!pr) return []; return AREAS.filter(a => r['r_'+a[0]]==='Needs Improvement' && pr['r_'+a[0]]==='Needs Improvement').map(a => a[1]); }
+function fromSchedule(emp){
+  const y = mo.getFullYear(), m = mo.getMonth(), last = new Date(y, m+1, 0);
+  const COLK = ['rm','ru','rf','re','rp','ma','mp'];
+  const sched = new Set(); let weeks = 0;
+  let d = new Date(y, m, 1); d.setDate(d.getDate() - ((d.getDay()+6)%7));
+  for (; d <= last; d.setDate(d.getDate()+7)) {
+    let w = null; try { w = JSON.parse(localStorage.getItem('solace-staff-schedule:weeks/' + ymd(d))); } catch(e){}
+    if (!w || !w.cells) continue; weeks++;
+    for (let i = 0; i < 7; i++) { const day = new Date(d.getFullYear(), d.getMonth(), d.getDate()+i);
+      if (day.getMonth() !== m) continue;
+      if (COLK.some(k => w.cells['d'+i+'_'+k] === emp)) sched.add(ymd(day)); }
+  }
+  let TOL = []; try { TOL = JSON.parse(localStorage.getItem('solace-timeoff')) || []; } catch(e){}
+  const offDays = new Set(), parts = [];
+  const md = s => { const [a,b,c] = s.split('-').map(Number); return new Date(a,b-1,c); };
+  const f = x => x.toLocaleDateString('en-US',{month:'short',day:'numeric'});
+  TOL.filter(t => t.emp === emp && t.from).sort((a,b) => a.from < b.from ? -1 : 1).forEach(t => {
+    let a = md(t.from), b = md(t.to || t.from); if (b < new Date(y,m,1) || a > last) return;
+    if (a < new Date(y,m,1)) a = new Date(y,m,1); if (b > last) b = new Date(last);
+    let n = 0; for (const x = new Date(a); x <= b; x.setDate(x.getDate()+1)) { offDays.add(ymd(x)); n++; }
+    parts.push((t.type || 'Off') + ' ' + f(a) + (n > 1 ? '–' + (a.getMonth() === b.getMonth() ? b.getDate() : f(b)) : '') + ' (' + n + (n > 1 ? ' days' : ' day') + ')');
+  });
+  const worked = [...sched].filter(x => !offDays.has(x)).length;
+  return { weeks, sched: sched.size, worked, off: parts.join('; ') };
+}
+function autoFill(){
+  const emp = $('emp').value; if (!emp) { $('autonote').textContent = 'Choose a housekeeper and these fill in from the schedule.'; return; }
+  const a = fromSchedule(emp);
+  $('days_s').value = a.weeks ? a.sched : ''; $('days_w').value = a.weeks ? a.worked : ''; $('off').value = a.off;
+  $('autonote').textContent = a.weeks ? 'Counted from ' + a.weeks + ' saved schedule week' + (a.weeks > 1 ? 's' : '') + ' for ' + mname() + '. Days worked = days scheduled minus approved time off. Change any number if it’s off.'
+    : 'No staff schedule saved for ' + mname() + ' on this computer yet, so enter the days by hand.';
+}
+$('emp').addEventListener('change', () => { const r = month()[$('emp').value]; if (r) { setForm(r); $('autonote').textContent = 'Saved review. Tap Recalculate to pull the latest schedule.'; } else autoFill(); });
+$('recalc').onclick = autoFill;
+const RED = [185,28,28], AMB = [180,95,0];
+const worst = r => { const all = [r.ov, ...AREAS.map(a => r['r_'+a[0]])]; return all.includes('Unsatisfactory') ? 'u' : all.includes('Needs Improvement') ? 'n' : 'g'; };
+const lowAreas = (r, v) => AREAS.filter(a => r['r_'+a[0]] === v).map(a => a[1]);
+const rcol = v => v === 'Unsatisfactory' ? RED : v === 'Needs Improvement' ? AMB : null;
 const subject = () => '[Solace] Monthly Housekeeper Reviews - ' + mname();
 function body(){
   const rs = EMP.map(n => month()[n]).filter(Boolean);
   const L = ['Hi Jake and Elias,','','Here are the monthly housekeeper reviews for ' + mname() + '. The signed reviews are attached.','','RATINGS'];
   if (!rs.length) L.push('- No reviews entered yet');
-  rs.forEach(r => L.push('- ' + r.emp + (r.shift ? ' (' + r.shift + ')' : '') + ': ' + or(r.ov,'[no overall rating]')));
+  const grp = (k, label) => { const g = rs.filter(r => worst(r) === k); if (!g.length) return; L.push('', label);
+    g.forEach(r => { const u = lowAreas(r,'Unsatisfactory'), ni = lowAreas(r,'Needs Improvement');
+      L.push('- ' + r.emp + ': overall ' + or(r.ov,'not rated') + (u.length ? '. Unsatisfactory on ' + u.join(', ') : '') + (ni.length ? '. Needs Improvement on ' + ni.join(', ') : '')); }); };
+  grp('u','UNSATISFACTORY'); grp('n','NEEDS IMPROVEMENT'); grp('g','MEETS OR EXCEEDS');
   const att = [];
   rs.forEach(r => { const twice = prevNI(r); if (flagged(r) || twice.length) att.push('- ' + r.emp + ': ' + [flagged(r) ? 'Unsatisfactory rating' : null, twice.length ? 'Needs Improvement two months in a row on ' + twice.join(', ') : null].filter(Boolean).join('; ') + (r.goals ? '. Plan: ' + r.goals : '')); });
   L.push('','NEEDS ATTENTION', ...(att.length ? att : ['- None']));
   const w = rs.filter(r => r.inc).map(r => '- ' + r.emp + ': ' + r.inc);
   L.push('','WARNINGS OR INCIDENTS THIS MONTH', ...(w.length ? w : ['- None']));
   rs.forEach(r => {
-    L.push('','=== ' + r.emp.toUpperCase() + ' ===','Main shift: ' + or(r.shift,'-') + ' | Days scheduled/worked: ' + or(r.days,'-') + ' | Late arrivals: ' + or(r.late,'0'),
+    L.push('','=== ' + r.emp.toUpperCase() + (worst(r) === 'u' ? ' - UNSATISFACTORY' : worst(r) === 'n' ? ' - NEEDS IMPROVEMENT' : '') + ' ===','Days scheduled: ' + or(r.days_s,'-') + ' | Days worked: ' + or(r.days_w,'-') + ' | Late arrivals: ' + or(r.late,'0'),
       'Check-off duties done/scheduled: ' + or(r.logs,'-') + ' | Time off: ' + or(r.off,'None'), 'Most-missed duties: ' + or(r.missed,'None'));
-    AREAS.forEach(a => L.push('  ' + a[1] + ': ' + or(r['r_'+a[0]],'-')));
+    AREAS.forEach(a => { const v = r['r_'+a[0]]; L.push('  ' + a[1] + ': ' + (rcol(v) ? v.toUpperCase() : or(v,'-'))); });
     if (r.ex) L.push('Examples: ' + r.ex);
     L.push('Last month’s goals: ' + or(r.lg,'-'), 'Goals for next month: ' + or(r.goals,'-'), 'Overall: ' + or(r.ov,'-'));
   });
@@ -237,8 +293,8 @@ function render(){
   $('mo').textContent = mname(); $('subj').textContent = subject(); $('pv').textContent = body();
   const box = $('list'); box.replaceChildren(); const m = month();
   EMP.forEach(n => { const r = m[n];
-    box.append(el('div',{class:'item'}, el('div',null, el('div',{class:'t',text:n}), el('div',{class:'m',text: r ? 'Overall: ' + or(r.ov,'not rated') + (flagged(r) ? ' · flagged' : '') : 'Not reviewed yet'})),
-      el('div',{class:'btns'}, el('button',{class:'sm',type:'button',text: r ? 'Edit' : 'Review',onclick:() => { setForm(r || {emp:n}); $('emp').value = n; $('f').scrollIntoView({behavior:'smooth'}); }}),
+    box.append(el('div',{class:'item' + (r ? ' w-' + worst(r) : '')}, el('div',null, el('div',{class:'t',text:n}), el('div',{class:'m',text: r ? 'Overall: ' + or(r.ov,'not rated') + (worst(r) === 'u' ? ' · Unsatisfactory on ' + (lowAreas(r,'Unsatisfactory').join(', ') || 'overall') : worst(r) === 'n' ? ' · Needs Improvement on ' + (lowAreas(r,'Needs Improvement').join(', ') || 'overall') : '') : 'Not reviewed yet'})),
+      el('div',{class:'btns'}, el('button',{class:'sm',type:'button',text: r ? 'Edit' : 'Review',onclick:() => { setForm(r || {emp:n}); $('emp').value = n; if (!r) autoFill(); else $('autonote').textContent = 'Saved review. Tap Recalculate to pull the latest schedule.'; $('f').scrollIntoView({behavior:'smooth'}); }}),
         r ? el('button',{class:'sm',type:'button',text:'PDF',onclick:() => pdf(r)}) : null))); });
   const done = EMP.filter(n => m[n]).length;
   $('sum').replaceChildren(el('span',{class: done < EMP.length ? 'bad' : '', text: done + ' of ' + EMP.length + ' reviewed'}));
@@ -247,7 +303,7 @@ $('save').onclick = () => { const r = getForm(); if (!r.emp) return msg('Choose 
   const miss = AREAS.filter(a => !r['r_'+a[0]]).length + (r.ov ? 0 : 1); month()[r.emp] = r; save();
   try { localStorage.setItem('solace-reviewer', r.by); } catch(e){}
   render(); msg('Saved ' + r.emp + '’s review.' + (miss ? ' ' + miss + ' rating(s) still blank.' : ''), !!miss); };
-$('new').onclick = () => { setForm(null); msg(''); };
+$('new').onclick = () => { setForm(null); autoFill(); msg(''); };
 $('pdf').onclick = () => { const r = getForm(); if (!r.emp) return msg('Choose the housekeeper.', true); pdf(r); };
 function pdf(r){
   if (!window.jspdf) return msg('The PDF tool is still loading. Check the internet connection and try again.', true);
@@ -256,10 +312,10 @@ function pdf(r){
   const t = (s, sz, b, c) => { doc.setFont('helvetica', b ? 'bold' : 'normal'); doc.setFontSize(sz); doc.setTextColor(c||17); };
   t('',8,false,110); doc.text('SOLACE MANAGEMENT, LLC  ·  ROXBURY & MALIBU', M, y); y += 20;
   t('',17,true); doc.text('Monthly Housekeeper Review', M, y); y += 8; doc.setLineWidth(1.2); doc.line(M, y, W-M, y); y += 18;
-  const row = (k, v) => { t('',9,true,90); doc.text(k, M, y); t('',10); const lines = doc.splitTextToSize(String(v||'-'), W - M*2 - 170); need(lines.length*13); doc.text(lines, M + 170, y); y += Math.max(16, lines.length*13); };
+  const row = (k, v) => { t('',9,true,90); doc.text(k, M, y); t('',10); const cc = rcol(v); if (cc) { doc.setFont('helvetica','bold'); doc.setTextColor(...cc); } const lines = doc.splitTextToSize(String(v||'-'), W - M*2 - 170); need(lines.length*13); doc.text(lines, M + 170, y); y += Math.max(16, lines.length*13); };
   const head = s => { need(30); y += 6; t('',11,true); doc.text(s, M, y); y += 14; };
-  head('Employee'); row('Housekeeper', r.emp); row('Review month', mname()); row('Main shift', r.shift); row('Reviewed by', r.by);
-  head('This Month’s Record'); row('Days scheduled / worked', r.days); row('Late arrivals', r.late || '0'); row('Check-off duties done', r.logs); row('Time off taken', r.off || 'None'); row('Most-missed duties', r.missed || 'None'); row('Incidents / warnings', r.inc || 'None');
+  head('Employee'); row('Housekeeper', r.emp); row('Review month', mname()); row('Reviewed by', r.by);
+  head('This Month’s Record'); row('Days scheduled', r.days_s); row('Days worked', r.days_w); row('Late arrivals', r.late || '0'); row('Check-off duties done', r.logs); row('Time off taken', r.off || 'None'); row('Most-missed duties', r.missed || 'None'); row('Incidents / warnings', r.inc || 'None');
   head('Ratings'); AREAS.forEach(a => row(a[1], r['r_'+a[0]])); if (r.ex) row('Examples', r.ex);
   head('Goals'); row('Last month’s goals', r.lg); row('Next month', r.goals);
   head('Overall'); row('Overall rating', r.ov); row('Employee comments', r.ec);
@@ -271,10 +327,10 @@ function pdf(r){
 $('send').onclick = () => { const m = month(); const n = EMP.filter(x => m[x]).length; if (!n) return msg('No reviews saved for ' + mname() + ' yet.', true);
   openMail(TO, subject(), body()); msg(n < EMP.length ? 'Email opened. ' + (EMP.length - n) + ' housekeeper(s) not reviewed yet; they’re listed at the bottom. Attach the signed PDFs.' : 'Email opened. Attach the signed PDFs and send.', n < EMP.length); };
 $('copy').onclick = async () => { try { await navigator.clipboard.writeText(body()); msg('Copied.'); } catch(e){ msg('Couldn’t copy. Select the preview and copy it.', true); } };
-$('msum').onclick = async () => { let b; try { b = SolaceTextPdf('Monthly Housekeeper Reviews', mname() + ' - Jake and Elias only', body().split('\n').slice(3, -3).join('\n')); } catch(e){ return msg('The PDF tool is still loading.', true); } msg(SolaceSaved(await SolaceSave('Housekeeper Reviews Summary ' + mkey() + '.pdf', b, 'pdf'), 'PDF')); };
-const go = n => { mo = new Date(mo.getFullYear(), mo.getMonth()+n, 1); setForm(null); render(); msg(''); };
-$('prev').onclick = () => go(-1); $('next').onclick = () => go(1); $('now').onclick = () => { const d = new Date(); mo = new Date(d.getFullYear(), d.getMonth(), 1); setForm(null); render(); msg(''); };
-setForm(null); render();
+$('msum').onclick = async () => { let b; try { b = SolaceTextPdf('Monthly Housekeeper Reviews', mname() + ' - Jake and Elias only', body().split('\n').slice(3, -3).join('\n'), line => /UNSATISFACTORY|Unsatisfactory/.test(line) && !/^WARNINGS/.test(line) ? RED : /NEEDS IMPROVEMENT|Needs Improvement/.test(line) && !/^NEEDS ATTENTION/.test(line) ? AMB : null); } catch(e){ return msg('The PDF tool is still loading.', true); } msg(SolaceSaved(await SolaceSave('Housekeeper Reviews Summary ' + mkey() + '.pdf', b, 'pdf'), 'PDF')); };
+const go = n => { mo = new Date(mo.getFullYear(), mo.getMonth()+n, 1); setForm(null); autoFill(); render(); msg(''); };
+$('prev').onclick = () => go(-1); $('next').onclick = () => go(1); $('now').onclick = () => { const d = new Date(); mo = new Date(d.getFullYear(), d.getMonth(), 1); setForm(null); autoFill(); render(); msg(''); };
+setForm(null); autoFill(); render();
 
 })();
 </script>
