@@ -60,7 +60,7 @@ pre{white-space:pre-wrap;background:var(--card);border:1px solid var(--line);bor
 .sec.bh{border-left:5px solid #0C447C}.sec.mb{border-left:5px solid #378ADD}
 @media (prefers-color-scheme:dark){.hs.bh,.hcol.bh{color:#85B7EB}.hs.mb,.hcol.mb{color:#9fd0ff}}
 :root[data-theme=dark] .hs.bh{color:#85B7EB} :root[data-theme=dark] .hs.mb{color:#9fd0ff}
-</style>
+.resched{grid-column:1/-1;border-top:1px dashed var(--line);margin-top:10px;padding-top:12px}.resched .rg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.resched label{font-size:13px;font-weight:600;display:block}.resched input,.resched select{margin-top:4px}@media(max-width:700px){.resched .rg{grid-template-columns:1fr 1fr}}</style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script>
 /* Solace shared helpers: save files (lets you pick a folder such as OneDrive) and turn an email into a PDF */
@@ -240,7 +240,7 @@ function el(tag, props, ...kids){ const e = document.createElement(tag); for (co
 
 function row(i, withActions){
   const pills = [el('span',{class:'pill'+(i.type!=='vendor'?' rp':''),text:i.type==='vendor'?'Vendor':i.type==='order'?'Order':'Repair'})];
-  if (i.rolled) pills.push(el('span',{class:'pill roll',text:'Rolled '+i.rolled+'×'}));
+  if (i.rolled) pills.push(el('span',{class:'pill roll',text:(i.reason && i.reason!=='Not finished' ? i.reason : 'Moved')+(i.rolled>1?' · '+i.rolled+'×':'')}));
   if (i.status==='done') pills.push(el('span',{class:'pill done',text:'Done'}));
   if (i.paper) pills.push(el('span',{class:'pill roll',text:i.paper}));
   const meta = [fmt(i.date)+(i.time?' · '+t12(i.time):''), i.where, sub(i)].filter(Boolean).join(' · ');
@@ -261,10 +261,48 @@ function row(i, withActions){
     if (i.status==='done') right.append(el('button',{class:'sm',type:'button',text:'Undo',onclick:()=>{ i.status='open'; delete i.doneOn; save(); render(); }}));
     else right.append(
       el('button',{class:'sm ok',type:'button',text:'Done',onclick:()=>{ i.status='done'; i.doneOn=ymd(new Date()); save(); render(); msg('Marked done. It goes in this week’s review.'); }}),
-      el('button',{class:'sm no',type:'button',text:'Not done → next week',onclick:()=>{ (i.rolledFrom=i.rolledFrom||[]).push(wkey(monday(parse(i.date)))); i.date=ymd(addDays(parse(i.date),7)); i.rolled=(i.rolled||0)+1; save(); render(); msg('Moved to next week. It will show as rolling over in this week’s review.'); }}));
+      el('button',{class:'sm no',type:'button',text:'Not done → next week',onclick:()=>{ moveItem(i, ymd(addDays(parse(i.date),7)), 'Not finished', ''); render(); msg('Moved to next week. It will show as rolling over in this week’s review.'); }}),
+      el('button',{class:'sm',type:'button',text:'Reschedule',onclick:()=>{ openResched = openResched===i.id ? null : i.id; render(); }}));
   }
   right.append(el('button',{class:'sm',type:'button',text:'Delete','aria-label':'Delete '+label(i),onclick:()=>{ if (!confirmDel(i)) return; S.items=S.items.filter(x=>x!==i); save(); fdel(i.id+':proposal'); fdel(i.id+':invoice'); render(); }}));
-  return el('div',{class:'item'}, left, right);
+  const it = el('div',{class:'item'}, left, right);
+  if (withActions && openResched===i.id && i.status!=='done') it.append(reschedPanel(i));
+  return it;
+}
+let openResched = null;
+const REASONS = ['Vendor canceled','Vendor running late','Waiting on parts or materials','Weather','We rescheduled','Not finished','Other'];
+function moveItem(i, nd, reason, note){
+  const od = i.date; const ow = wkey(monday(parse(od)));
+  if (wkey(monday(parse(nd))) !== ow) (i.rolledFrom=i.rolledFrom||[]).push(ow);
+  (i.history=i.history||[]).push({from:od, to:nd, reason, note, on:ymd(new Date())});
+  i.date = nd; i.rolled = (i.rolled||0)+1; i.reason = reason; i.seq = (i.seq||0)+1; save();
+}
+function changeMail(i, h){
+  const sec = SolaceSecurity.get(); const to = ['jake@clooco.com'].concat(sec ? [sec] : []);
+  const sub = '[Solace] Schedule Change: '+(i.who||i.what)+' ('+i.house+') - '+fmt(h.from)+' to '+fmt(i.date);
+  const body = ['Hi Jake'+(sec?' and Security':'')+',','','A '+(i.type==='vendor'?'vendor visit':i.type==='order'?'delivery':'repair')+' at '+TAG[i.house]+' '+i.house+' has moved.','',
+    '- What: '+(i.who?i.who+' - ':'')+i.what+(i.where?' ('+i.where+')':''),'- Was: '+fmt(h.from),'- Now: '+fmt(i.date)+(i.time?' at '+t12(i.time):''),'- Reason: '+h.reason+(h.note?' - '+h.note:''),
+    (i.rolled>=2?'- Moved '+i.rolled+' times so far':null),'','Security: please update the vendor calendar and gate list.','','Thank you,','House Manager'].filter(x=>x!==null).join('\n');
+  location.href = 'mailto:'+to.join(',')+'?subject='+encodeURIComponent(sub)+'&body='+encodeURIComponent(body);
+}
+function reschedPanel(i){
+  const nd = el('input',{type:'date',value:ymd(addDays(parse(i.date),7)),'aria-label':'New date'});
+  const tm = el('input',{type:'time',value:i.time||'','aria-label':'New time'});
+  const rs = el('select',{'aria-label':'Reason'}, ...REASONS.map(r => el('option',{text:r})));
+  const nt = el('input',{placeholder:'Note (optional)','aria-label':'Note'});
+  const quick = n => el('button',{class:'sm',type:'button',text:'+'+n+' week'+(n>1?'s':''),onclick:()=>{ nd.value = ymd(addDays(parse(i.date),7*n)); }});
+  const em = el('input',{type:'checkbox',checked:'',style:'position:static;opacity:1;width:18px;height:18px;min-height:0'});
+  return el('div',{class:'resched'},
+    el('div',{class:'rg'}, el('label',null,'New date',nd), el('label',null,'Time',tm), el('label',null,'Reason',rs), el('label',null,'Note',nt)),
+    el('div',{class:'btns',style:'margin-top:10px'}, quick(1), quick(2), quick(3),
+      el('label',{style:'display:inline-flex;gap:6px;align-items:center;font-weight:500;margin:0 8px'}, em, 'Email Jake and security'),
+      el('button',{class:'go',type:'button',text:'Move It',onclick:()=>{
+        if (!nd.value) return msg('Pick the new date.', true);
+        if (nd.value === i.date && tm.value === (i.time||'')) return msg('That is the same date and time.', true);
+        const from = i.date; i.time = tm.value; moveItem(i, nd.value, rs.value, nt.value.trim()); openResched = null; render();
+        msg('Moved to '+fmt(i.date)+'. It shows in this week’s review as rescheduled.');
+        if (em.checked) changeMail(i, i.history[i.history.length-1]); }}),
+      el('button',{type:'button',text:'Cancel',onclick:()=>{ openResched=null; render(); }})));
 }
 let armed=null;
 function confirmDel(i){ if (armed===i){ armed=null; return true; } armed=i; msg('Tap Delete again to remove “'+label(i)+'”.'); setTimeout(()=>{ if(armed===i) armed=null; },4000); return false; }
@@ -294,10 +332,10 @@ function render(){
     const list = S.items.filter(i => i.house===h && inWeek(i.date,wk)).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
     if (!list.length) box.append(el('div',{class:'empty',text:'Nothing scheduled at '+h+' this week.'}));
     list.forEach(i => box.append(row(i,true)));
-    D[h].rolled.forEach(i => box.append(el('div',{class:'empty',text:'Moved to next week: '+label(i)+' ('+sub(i)+')'})));
+    D[h].rolled.forEach(i => box.append(el('div',{class:'empty',text:'Moved to '+fmt(i.date)+': '+label(i)+(i.reason && i.reason!=='Not finished' ? ' ('+i.reason+')' : '')})));
     open+=D[h].open.length; done+=D[h].done.length; rolled+=D[h].rolled.length;
   });
-  $('sum').replaceChildren(el('span',{text:done+' done'}), el('span',{class:open?'bad':'',text:open+' still to mark'}), el('span',{text:rolled+' moved to next week'}));
+  $('sum').replaceChildren(el('span',{text:done+' done'}), el('span',{class:open?'bad':'',text:open+' still to mark'}), el('span',{text:rolled+' moved or rescheduled'}));
   const ah = $('ahead'); ah.replaceChildren();
   const nx = S.items.filter(i => i.status!=='done' && inWeek(i.date,addDays(wk,7))).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
   if (!nx.length) ah.append(el('div',{class:'empty',text:'Nothing booked for next week yet.'}));
@@ -315,6 +353,7 @@ function render(){
   $('att').textContent = nf ? nf+' proposal/invoice file(s) for this review. Download them and attach them to the email.' : '';
 }
 
+const moved = i => { const h = (i.history||[]).slice(-1)[0]; return (h && h.reason && h.reason!=='Not finished' ? h.reason.toLowerCase()+', moved to ' : 'not finished, moved to ')+fmt(i.date)+(h && h.note ? ' ('+h.note+')' : ''); };
 function line(i, kind){
   const q = num(i.cost), f = num(i.final);
   const c = (f!=null ? ' - '+money(f)+(q!=null && q!==f ? ' (quoted '+money(q)+')' : '') : q!=null ? ' - quoted '+money(q) : '')
@@ -322,17 +361,17 @@ function line(i, kind){
     + ((i.proposal||i.invoice) ? '\n    Attached: '+[i.invoice?'invoice':null,i.proposal?'proposal':null].filter(Boolean).join(' and ') : '');
   if (i.type==='vendor') {
     if (kind==='next') return '- '+i.who+' - '+fmt(i.date)+(i.time?' '+t12(i.time):'')+' - '+i.what+(i.where?' ('+i.where+')':'')+(q!=null?' - quoted '+money(q):'');
-    if (kind==='rolled') return '- '+i.who+' - '+i.what+' - not finished, moved to '+fmt(i.date)+(i.rolled>=2?' (rolled '+i.rolled+' weeks)':'');
+    if (kind==='rolled') return '- '+i.who+' - '+i.what+' - '+moved(i)+(i.rolled>=2?' (moved '+i.rolled+' times)':'');
     return '- '+i.who+' - '+fmt(i.date)+' - '+i.what+(i.where?' ('+i.where+')':'')+c;
   }
   if (i.type==='order') {
     if (kind==='next') return '- Order: '+i.what+(i.who?' from '+i.who:'')+' - arriving '+fmt(i.date)+(q!=null?' - '+money(q):'');
-    if (kind==='rolled') return '- Order: '+i.what+(i.who?' from '+i.who:'')+' - not arrived, moved to '+fmt(i.date);
+    if (kind==='rolled') return '- Order: '+i.what+(i.who?' from '+i.who:'')+' - '+moved(i);
     return '- Order: '+i.what+(i.who?' from '+i.who:'')+' ('+(i.where||i.house)+')'+c;
   }
   const who = i.who ? ' - '+i.who : '';
   if (kind==='next') return '- Repair: '+i.what+(i.where?' ('+i.where+')':'')+who+' - '+fmt(i.date)+(q!=null?' - quoted '+money(q):'');
-  if (kind==='rolled') return '- Repair: '+i.what+(i.where?' ('+i.where+')':'')+who+' - not finished, moved to '+fmt(i.date)+(i.rolled>=2?' (rolled '+i.rolled+' weeks)':'');
+  if (kind==='rolled') return '- Repair: '+i.what+(i.where?' ('+i.where+')':'')+who+' - '+moved(i)+(i.rolled>=2?' (moved '+i.rolled+' times)':'');
   return '- Repair: '+i.what+(i.where?' ('+i.where+')':'')+who+c;
 }
 function emailText(){
@@ -342,7 +381,7 @@ function emailText(){
   const FL = [];
   HOUSES.forEach(h => { const d = D[h];
     d.done.forEach(i => { const q = num(i.cost), f = num(i.final); if (q!=null && f!=null && f > q) FL.push([f > q*1.25 ? 'r' : 'a', TAG[h]+' '+h+': '+(i.who||i.what)+' came in at '+money(f)+', over the '+money(q)+' quote by '+money(f-q)]); });
-    d.rolled.forEach(i => FL.push([(i.rolled||0) >= 2 ? 'r' : 'a', TAG[h]+' '+h+': '+(i.who ? i.who+' - ' : '')+i.what+' not finished'+((i.rolled||0) >= 2 ? ', rolled '+i.rolled+' weeks' : ', moved to next week')]));
+    d.rolled.forEach(i => FL.push([(i.rolled||0) >= 2 ? 'r' : 'a', TAG[h]+' '+h+': '+(i.who ? i.who+' - ' : '')+i.what+' - '+moved(i)+((i.rolled||0) >= 2 ? ', moved '+i.rolled+' times' : '')]));
     if (d.open.length) FL.push(['a', TAG[h]+' '+h+': '+d.open.length+' item(s) not marked Done or Not done']);
   });
   if ((n.dec||'').trim()) FL.push(['a','Decision needed (see below)']);
@@ -355,7 +394,7 @@ function emailText(){
     const tot = d.done.reduce((a,i)=>a+(costOf(i)||0),0), nxt = d.next.reduce((a,i)=>a+(num(i.cost)||0),0);
     out.push('','=== '+TAG[h]+' '+h.toUpperCase()+' ===','','DONE THIS WEEK', ...(d.done.length ? d.done.map(i=>line(i)) : ['- None']));
     if (tot) out.push('Total this week: '+money(tot));
-    out.push('','NOT FINISHED (MOVED TO NEXT WEEK)', ...(rolled.length ? rolled.map(i=>line(i,'rolled')) : ['- None']));
+    out.push('','NOT FINISHED OR RESCHEDULED', ...(rolled.length ? rolled.map(i=>line(i,'rolled')) : ['- None']));
     if (d.open.length) out.push('','NOT MARKED YET', ...d.open.map(i=>line(i)));
     out.push('','NEXT WEEK’S LOOK-AHEAD', ...(d.next.length ? d.next.map(i=>line(i,'next')) : ['- Nothing booked yet']));
     if (nxt) out.push('Quoted for next week: '+money(nxt));
@@ -409,7 +448,7 @@ $('ics').onclick = () => {
   const st = new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z';
   const L = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Solace Management//Project Review//EN','CALSCALE:GREGORIAN','METHOD:PUBLISH','BEGIN:VTIMEZONE','TZID:America/Los_Angeles','BEGIN:DAYLIGHT','TZOFFSETFROM:-0800','TZOFFSETTO:-0700','TZNAME:PDT','DTSTART:19700308T020000','RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=2SU','END:DAYLIGHT','BEGIN:STANDARD','TZOFFSETFROM:-0700','TZOFFSETTO:-0800','TZNAME:PST','DTSTART:19701101T020000','RRULE:FREQ=YEARLY;BYMONTH=11;BYDAY=1SU','END:STANDARD','END:VTIMEZONE'];
   nx.forEach(i => { const d = i.date.replace(/-/g,'');
-    L.push('BEGIN:VEVENT','UID:solace-vendor-'+i.id+'-'+d+'@solacemgmt','DTSTAMP:'+st);
+    L.push('BEGIN:VEVENT','UID:solace-vendor-'+i.id+'@solacemgmt','SEQUENCE:'+(i.seq||0),'DTSTAMP:'+st);
     if (i.time){ const [H,M]=i.time.split(':').map(Number); const e=pad((H+2)%24)+pad(M); L.push('DTSTART;TZID=America/Los_Angeles:'+d+'T'+pad(H)+pad(M)+'00','DTEND;TZID=America/Los_Angeles:'+d+'T'+(H+2<24?e:'2359')+'00'); }
     else L.push('DTSTART;VALUE=DATE:'+d,'DTEND;VALUE=DATE:'+ymd(addDays(parse(i.date),1)).replace(/-/g,''));
     L.push('SUMMARY:'+esc('Vendor: '+i.who+' · '+i.house),'DESCRIPTION:'+esc(i.what+(i.where?' ('+i.where+')':'')),'LOCATION:'+esc(ADDR[i.house]),'END:VEVENT'); });
