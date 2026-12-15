@@ -44,7 +44,6 @@ button.no{background:var(--flagbg);color:var(--flagink);border-color:transparent
 .pill.rp{background:var(--fld);border:1px solid var(--line);color:var(--ink)}
 .pill.roll{background:var(--flagbg);color:var(--flagink)}
 .pill.done{background:var(--okbg);color:var(--okink)}
-.fbtn{display:inline-flex;align-items:center}.cost{width:110px;min-height:36px;padding:5px 9px;font-size:14px}
 .empty{color:var(--mut);font-size:15px;padding:6px 2px}
 #msg{font-weight:600;min-height:24px;margin:8px 0}#msg.err{color:var(--flagink)}
 .sum{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 6px}
@@ -70,6 +69,55 @@ fieldset{border:0;margin:0;padding:0}
 .rating:first-of-type{border-top:0;padding-top:0}
 .list .item{grid-template-columns:minmax(0,1fr) auto}
 </style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+/* Solace shared helpers: save files (lets you pick a folder such as OneDrive) and turn an email into a PDF */
+window.SolaceSave = async function (name, blob, kind) {
+  const types = kind === 'pdf' ? [{ description: 'PDF', accept: { 'application/pdf': ['.pdf'] } }]
+    : kind === 'ics' ? [{ description: 'Calendar file', accept: { 'text/calendar': ['.ics'] } }]
+    : kind === 'json' ? [{ description: 'Backup', accept: { 'application/json': ['.json'] } }] : undefined;
+  if (window.showSaveFilePicker && kind) {
+    try {
+      const h = await window.showSaveFilePicker({ suggestedName: name, id: 'solace-' + kind, startIn: 'documents', types });
+      const w = await h.createWritable(); await w.write(blob); await w.close(); return 'saved';
+    } catch (e) { if (e && e.name === 'AbortError') return 'cancel'; }
+  }
+  const u = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = u; a.download = name;
+  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); return 'downloaded';
+};
+window.SolaceSaved = function (r, what) {
+  return r === 'saved' ? what + ' saved to the folder you picked.' : r === 'cancel' ? 'Not saved.' : what + ' downloaded to the Downloads folder.';
+};
+window.SolaceTextPdf = function (title, subtitle, text) {
+  if (!window.jspdf) throw new Error('nopdf');
+  const doc = new window.jspdf.jsPDF({ unit: 'pt', format: 'letter' });
+  const W = 612, M = 54, B = 742; let y = 56;
+  const fix = s => String(s).replace(/[’‘]/g, "'").replace(/[“”]/g, '"').replace(/[–—]/g, '-').replace(/·/g, '-').replace(/…/g, '...').replace(/→/g, '->');
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(110);
+  doc.text('SOLACE MANAGEMENT, LLC  -  ROXBURY & MALIBU', M, y); y += 20;
+  doc.setTextColor(17); doc.setFont('helvetica', 'bold'); doc.setFontSize(16);
+  doc.splitTextToSize(fix(title), W - M * 2).forEach(l => { doc.text(l, M, y); y += 19; });
+  if (subtitle) { doc.setFont('helvetica', 'normal'); doc.setFontSize(10); doc.setTextColor(90); doc.text(fix(subtitle), M, y); y += 8; }
+  doc.setDrawColor(60); doc.setLineWidth(1); doc.line(M, y, W - M, y); y += 18;
+  fix(text).split('\n').forEach(line => {
+    const head = /^===/.test(line) || (/^[A-Z0-9 ()'&/,.-]{4,}$/.test(line.trim()) && line.trim() === line.trim().toUpperCase() && /[A-Z]/.test(line));
+    const t = line.replace(/^=== | ===$/g, '');
+    doc.setFont('helvetica', head ? 'bold' : 'normal'); doc.setFontSize(head ? (line.startsWith('===') ? 12 : 10) : 10); doc.setTextColor(head ? 17 : 40);
+    if (head && line.startsWith('===')) y += 4;
+    const ind = /^\s+/.test(line) ? 14 : 0;
+    const parts = t.trim() ? doc.splitTextToSize(t.trim(), W - M * 2 - ind) : [''];
+    parts.forEach(p => { if (y > B) { doc.addPage(); y = 56; } doc.text(p, M + ind, y); y += t.trim() ? 13.5 : 7; });
+  });
+  const n = doc.getNumberOfPages();
+  for (let i = 1; i <= n; i++) { doc.setPage(i); doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(130); doc.text('Solace Management  -  Confidential', M, 770); doc.text(i + ' / ' + n, W - M, 770, { align: 'right' }); }
+  return doc.output('blob');
+};
+window.SolaceSecurity = {
+  get() { try { const s = JSON.parse(localStorage.getItem('solace-staff-schedule:settings/recipients') || 'null'); return (s && s.security) || localStorage.getItem('solace-security-email') || ''; } catch (e) { return ''; } },
+  set(v) { try { localStorage.setItem('solace-security-email', v); const s = JSON.parse(localStorage.getItem('solace-staff-schedule:settings/recipients') || '{}') || {}; s.security = v; localStorage.setItem('solace-staff-schedule:settings/recipients', JSON.stringify(s)); } catch (e) {} }
+};
+
+</script>
 </head>
 <body>
 <header>
@@ -105,7 +153,7 @@ fieldset{border:0;margin:0;padding:0}
   <div class="full"><label for="b_dec">Decisions needed from Jake or SJC <span class="hint">(blank = None)</span></label><textarea id="b_dec"></textarea></div>
   <div><label for="b_name">Your name</label><input id="b_name" placeholder="L4S supervisor"></div>
 </div></div>
-<div class="btns" style="margin:14px 0"><button type="button" class="go" id="send">Open the Email (Jake &amp; SJC)</button><button type="button" id="copy">Copy the Text</button><button type="button" id="clear">Clear This Week</button></div>
+<div class="btns" style="margin:14px 0"><button type="button" class="go" id="send">Open the Email (Jake &amp; SJC)</button><button type="button" id="pdf">Save as PDF</button><button type="button" id="copy">Copy the Text</button><button type="button" id="clear">Clear This Week</button></div>
 <h3>Subject</h3><p id="subj" style="margin:0 0 8px"></p>
 <h3>Preview</h3><pre id="pv"></pre>
 </form>
@@ -136,7 +184,7 @@ function restore(){ let d = {}; try { d = JSON.parse(localStorage.getItem(KEY())
   IDS.forEach(i => { const e = $(i); if (e) e.value = d[i] || ''; else document.querySelectorAll('input[name="'+i+'"]').forEach(r => r.checked = r.value === d[i]); });
   if (!$('b_name').value) $('b_name').value = localStorage.getItem('solace-security-name') || ''; }
 const or = (v, d) => v || d;
-const subject = () => 'Security Weekly (Roxbury and Malibu) - ' + range(wk);
+const subject = () => '[Solace] Security Weekly (Roxbury and Malibu) - ' + range(wk);
 function body(){
   const L = ['Hi Jake and SJC,','','Here is this week’s security update from Lions 4 Security for ' + range(wk) + '.','','=== ROXBURY ===','',
     'INCIDENTS','- ' + or(val('r_inc'),'None'),'',
@@ -158,6 +206,7 @@ const go = n => { wk = addDays(wk, 7*n); restore(); render(); msg(''); };
 $('prev').onclick = () => go(-1); $('next').onclick = () => go(1); $('now').onclick = () => { wk = monday(new Date()); restore(); render(); msg(''); };
 $('send').onclick = () => { const miss = ['r_rounds','r_env','r_vend','r_sys'].filter(i => !val(i)); openMail(TO, subject(), body()); msg(miss.length ? 'Email opened. Some numbers were left blank; they show as [not entered].' : 'Email opened. Check it and send.', !!miss.length); };
 $('copy').onclick = async () => { try { await navigator.clipboard.writeText(body()); msg('Copied.'); } catch(e){ msg('Couldn’t copy. Select the preview and copy it.', true); } };
+$('pdf').onclick = async () => { let b; try { b = SolaceTextPdf('Security Weekly', range(wk) + ' - Lions 4 Security', body().split('\n').slice(3, -3).join('\n')); } catch(e){ return msg('The PDF tool is still loading. Check the internet connection.', true); } msg(SolaceSaved(await SolaceSave('Security Weekly ' + ymd(wk) + '.pdf', b, 'pdf'), 'PDF')); };
 let armed = false; $('clear').onclick = () => { if (!armed) { armed = true; $('clear').textContent = 'Tap again to clear'; setTimeout(() => { armed = false; $('clear').textContent = 'Clear This Week'; }, 4000); return; } armed = false; $('clear').textContent = 'Clear This Week'; try { localStorage.removeItem(KEY()); } catch(e){} restore(); render(); msg('Cleared.'); };
 restore(); render();
 

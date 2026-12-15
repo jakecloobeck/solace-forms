@@ -44,7 +44,6 @@ button.no{background:var(--flagbg);color:var(--flagink);border-color:transparent
 .pill.rp{background:var(--fld);border:1px solid var(--line);color:var(--ink)}
 .pill.roll{background:var(--flagbg);color:var(--flagink)}
 .pill.done{background:var(--okbg);color:var(--okink)}
-.fbtn{display:inline-flex;align-items:center}.cost{width:110px;min-height:36px;padding:5px 9px;font-size:14px}
 .empty{color:var(--mut);font-size:15px;padding:6px 2px}
 #msg{font-weight:600;min-height:24px;margin:8px 0}#msg.err{color:var(--flagink)}
 .sum{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 6px}
@@ -71,6 +70,54 @@ fieldset{border:0;margin:0;padding:0}
 .list .item{grid-template-columns:minmax(0,1fr) auto}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+/* Solace shared helpers: save files (lets you pick a folder such as OneDrive) and turn an email into a PDF */
+window.SolaceSave = async function (name, blob, kind) {
+  const types = kind === 'pdf' ? [{ description: 'PDF', accept: { 'application/pdf': ['.pdf'] } }]
+    : kind === 'ics' ? [{ description: 'Calendar file', accept: { 'text/calendar': ['.ics'] } }]
+    : kind === 'json' ? [{ description: 'Backup', accept: { 'application/json': ['.json'] } }] : undefined;
+  if (window.showSaveFilePicker && kind) {
+    try {
+      const h = await window.showSaveFilePicker({ suggestedName: name, id: 'solace-' + kind, startIn: 'documents', types });
+      const w = await h.createWritable(); await w.write(blob); await w.close(); return 'saved';
+    } catch (e) { if (e && e.name === 'AbortError') return 'cancel'; }
+  }
+  const u = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = u; a.download = name;
+  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); return 'downloaded';
+};
+window.SolaceSaved = function (r, what) {
+  return r === 'saved' ? what + ' saved to the folder you picked.' : r === 'cancel' ? 'Not saved.' : what + ' downloaded to the Downloads folder.';
+};
+window.SolaceTextPdf = function (title, subtitle, text) {
+  if (!window.jspdf) throw new Error('nopdf');
+  const doc = new window.jspdf.jsPDF({ unit: 'pt', format: 'letter' });
+  const W = 612, M = 54, B = 742; let y = 56;
+  const fix = s => String(s).replace(/[’‘]/g, "'").replace(/[“”]/g, '"').replace(/[–—]/g, '-').replace(/·/g, '-').replace(/…/g, '...').replace(/→/g, '->');
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(110);
+  doc.text('SOLACE MANAGEMENT, LLC  -  ROXBURY & MALIBU', M, y); y += 20;
+  doc.setTextColor(17); doc.setFont('helvetica', 'bold'); doc.setFontSize(16);
+  doc.splitTextToSize(fix(title), W - M * 2).forEach(l => { doc.text(l, M, y); y += 19; });
+  if (subtitle) { doc.setFont('helvetica', 'normal'); doc.setFontSize(10); doc.setTextColor(90); doc.text(fix(subtitle), M, y); y += 8; }
+  doc.setDrawColor(60); doc.setLineWidth(1); doc.line(M, y, W - M, y); y += 18;
+  fix(text).split('\n').forEach(line => {
+    const head = /^===/.test(line) || (/^[A-Z0-9 ()'&/,.-]{4,}$/.test(line.trim()) && line.trim() === line.trim().toUpperCase() && /[A-Z]/.test(line));
+    const t = line.replace(/^=== | ===$/g, '');
+    doc.setFont('helvetica', head ? 'bold' : 'normal'); doc.setFontSize(head ? (line.startsWith('===') ? 12 : 10) : 10); doc.setTextColor(head ? 17 : 40);
+    if (head && line.startsWith('===')) y += 4;
+    const ind = /^\s+/.test(line) ? 14 : 0;
+    const parts = t.trim() ? doc.splitTextToSize(t.trim(), W - M * 2 - ind) : [''];
+    parts.forEach(p => { if (y > B) { doc.addPage(); y = 56; } doc.text(p, M + ind, y); y += t.trim() ? 13.5 : 7; });
+  });
+  const n = doc.getNumberOfPages();
+  for (let i = 1; i <= n; i++) { doc.setPage(i); doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(130); doc.text('Solace Management  -  Confidential', M, 770); doc.text(i + ' / ' + n, W - M, 770, { align: 'right' }); }
+  return doc.output('blob');
+};
+window.SolaceSecurity = {
+  get() { try { const s = JSON.parse(localStorage.getItem('solace-staff-schedule:settings/recipients') || 'null'); return (s && s.security) || localStorage.getItem('solace-security-email') || ''; } catch (e) { return ''; } },
+  set(v) { try { localStorage.setItem('solace-security-email', v); const s = JSON.parse(localStorage.getItem('solace-staff-schedule:settings/recipients') || '{}') || {}; s.security = v; localStorage.setItem('solace-staff-schedule:settings/recipients', JSON.stringify(s)); } catch (e) {} }
+};
+
+</script>
 </head>
 <body>
 <header>
@@ -102,7 +149,7 @@ fieldset{border:0;margin:0;padding:0}
   <div class="full btns"><button type="button" class="go" id="save">Save This Review</button><button type="button" id="pdf">Download PDF to Sign</button><button type="button" id="new">Start a New One</button></div>
 </div></form></div>
 <h2>This Month’s Reviews</h2><div id="list" class="list"></div>
-<div class="btns" style="margin:14px 0"><button type="button" class="go" id="send">Open the Email (Jake &amp; Elias)</button><button type="button" id="copy">Copy the Text</button></div>
+<div class="btns" style="margin:14px 0"><button type="button" class="go" id="send">Open the Email (Jake &amp; Elias)</button><button type="button" id="msum">Save Month Summary as PDF</button><button type="button" id="copy">Copy the Text</button></div>
 <h3>Subject</h3><p id="subj" style="margin:0 0 8px"></p>
 <h3>Preview</h3><pre id="pv"></pre>
 <p class="foot">Solace Management · Roxbury (1014 N. Roxbury Drive) and Malibu (26814 Malibu Cove Colony). Drafts save in this browser on this computer.</p>
@@ -144,7 +191,7 @@ const or = (v,d) => v || d;
 const flagged = r => r.ov === 'Unsatisfactory' || AREAS.some(a => r['r_'+a[0]] === 'Unsatisfactory');
 const nis = r => AREAS.filter(a => r['r_'+a[0]] === 'Needs Improvement').map(a => a[1]);
 function prevNI(r){ const p = new Date(mo.getFullYear(), mo.getMonth()-1, 1); const pk = p.getFullYear()+'-'+pad(p.getMonth()+1); const pr = (S[pk]||{})[r.emp]; if (!pr) return []; return AREAS.filter(a => r['r_'+a[0]]==='Needs Improvement' && pr['r_'+a[0]]==='Needs Improvement').map(a => a[1]); }
-const subject = () => 'Monthly Housekeeper Reviews - ' + mname();
+const subject = () => '[Solace] Monthly Housekeeper Reviews - ' + mname();
 function body(){
   const rs = EMP.map(n => month()[n]).filter(Boolean);
   const L = ['Hi Jake and Elias,','','Here are the monthly housekeeper reviews for ' + mname() + '. The signed reviews are attached.','','RATINGS'];
@@ -200,11 +247,12 @@ function pdf(r){
   need(150); y += 30;
   ['Employee Signature','House Manager Signature','Solace Management, LLC (Jake Cloobeck)'].forEach(s => { doc.setDrawColor(120); doc.line(M, y, M + 300, y); doc.line(M + 340, y, W - M, y); t('',8,false,90); doc.text(s, M, y + 11); doc.text('Date', M + 340, y + 11); y += 44; });
   t('',8,false,110); doc.text('Signing confirms the review was discussed, not that the employee agrees. Never sent to SJC.', M, 760);
-  doc.save('Housekeeper Review ' + mkey() + ' ' + r.emp.replace(/[^A-Za-z ]/g,'') + '.pdf'); msg('PDF downloaded. Print it, go over it with ' + r.emp.split(' ')[0] + ', and both sign.');
+  SolaceSave('Housekeeper Review ' + mkey() + ' ' + r.emp.replace(/[^A-Za-z ]/g,'') + '.pdf', doc.output('blob'), 'pdf').then(x => msg(x === 'cancel' ? 'Not saved.' : 'PDF saved. Print it, go over it with ' + r.emp.split(' ')[0] + ', and both sign.'));
 }
 $('send').onclick = () => { const m = month(); const n = EMP.filter(x => m[x]).length; if (!n) return msg('No reviews saved for ' + mname() + ' yet.', true);
   openMail(TO, subject(), body()); msg(n < EMP.length ? 'Email opened. ' + (EMP.length - n) + ' housekeeper(s) not reviewed yet; they’re listed at the bottom. Attach the signed PDFs.' : 'Email opened. Attach the signed PDFs and send.', n < EMP.length); };
 $('copy').onclick = async () => { try { await navigator.clipboard.writeText(body()); msg('Copied.'); } catch(e){ msg('Couldn’t copy. Select the preview and copy it.', true); } };
+$('msum').onclick = async () => { let b; try { b = SolaceTextPdf('Monthly Housekeeper Reviews', mname() + ' - Jake and Elias only', body().split('\n').slice(3, -3).join('\n')); } catch(e){ return msg('The PDF tool is still loading.', true); } msg(SolaceSaved(await SolaceSave('Housekeeper Reviews Summary ' + mkey() + '.pdf', b, 'pdf'), 'PDF')); };
 const go = n => { mo = new Date(mo.getFullYear(), mo.getMonth()+n, 1); setForm(null); render(); msg(''); };
 $('prev').onclick = () => go(-1); $('next').onclick = () => go(1); $('now').onclick = () => { const d = new Date(); mo = new Date(d.getFullYear(), d.getMonth(), 1); setForm(null); render(); msg(''); };
 setForm(null); render();
