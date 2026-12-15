@@ -13,7 +13,7 @@
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-@media(max-width:700px){.nav .wk{flex-basis:100%;margin-right:0}}</style>
+@media(max-width:700px){.nav .wk{flex-basis:100%;margin-right:0}}th.hcol.bh{background:#E6F1FB!important;color:#0C447C!important;border-top:4px solid #0C447C}th.hcol.mb{background:#dcecfb!important;color:#185FA5!important;border-top:4px solid #378ADD}</style>
 </head>
 <body>
 <style>
@@ -81,7 +81,7 @@ td.dup select{border:2px solid var(--red);color:var(--red);font-weight:700}
   </div>
   <div id="to_list" style="margin-top:10px"></div>
   <style>.tl{display:block;font-weight:600;font-size:14px;margin-bottom:4px}@media(max-width:700px){.tobox{grid-template-columns:1fr!important}}.toi{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin-bottom:8px}.toi .m{color:var(--mut);font-size:14px}.offline{display:block;font-size:13px;color:var(--flagink);margin-top:4px}</style>
-  <p style="color:var(--mut);font-size:14px;margin:30px 0 40px">Solace Management · Roxbury (1014 N. Roxbury Drive) and Malibu (26814 Malibu Cove Colony)</p>
+  <p style="color:var(--mut);font-size:14px;margin:30px 0 40px">Solace Management · Beverly Hills (1014 N. Roxbury Drive) and Malibu (26814 Malibu Cove Colony)</p>
 </main>
 
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -153,7 +153,7 @@ window.SolaceTextPdf = function (title, subtitle, text) {
   const W = 612, M = 54, B = 742; let y = 56;
   const fix = s => String(s).replace(/[’‘]/g, "'").replace(/[“”]/g, '"').replace(/[–—]/g, '-').replace(/·/g, '-').replace(/…/g, '...').replace(/→/g, '->');
   doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(110);
-  doc.text('SOLACE MANAGEMENT, LLC  -  ROXBURY & MALIBU', M, y); y += 20;
+  doc.text('SOLACE MANAGEMENT, LLC  -  BEVERLY HILLS & MALIBU', M, y); y += 20;
   doc.setTextColor(17); doc.setFont('helvetica', 'bold'); doc.setFontSize(16);
   doc.splitTextToSize(fix(title), W - M * 2).forEach(l => { doc.text(l, M, y); y += 19; });
   if (subtitle) { doc.setFont('helvetica', 'normal'); doc.setFontSize(10); doc.setTextColor(90); doc.text(fix(subtitle), M, y); y += 8; }
@@ -201,8 +201,8 @@ window.SolaceSecurity = {
 <script>
 {
 const EMP = ['Angie Martinez','Angela "Cory" Monge','Erika Trevino','Mary Romero','Rita Monteza','Vilma Lopez'];
-const COLS = [['rm','Roxbury','Main Floor AM',1,'08:00','16:00'],['ru','Roxbury','Upstairs AM',1,'08:00','16:00'],['rf','Roxbury','Filler',0,'10:00','18:00'],['re','Roxbury','Event support',0,'13:00','21:00'],['rp','Roxbury','Evening PM',0,'17:00','23:00'],['ma','Malibu','AM',0,'08:00','16:00'],['mp','Malibu','PM',0,'17:00','23:00']];
-const ADDR = {Roxbury:'1014 N. Roxbury Drive, Beverly Hills, CA 90210', Malibu:'26814 Malibu Cove Colony, Malibu, CA 90265'};
+const COLS = [['rm','Beverly Hills','Main Floor AM',1,'08:00','16:00'],['ru','Beverly Hills','Upstairs AM',1,'08:00','16:00'],['rf','Beverly Hills','Filler',0,'10:00','18:00'],['re','Beverly Hills','Event support',0,'13:00','21:00'],['rp','Beverly Hills','Evening PM',0,'17:00','23:00'],['ma','Malibu','AM',0,'08:00','16:00'],['mp','Malibu','PM',0,'17:00','23:00']];
+const ADDR = {'Beverly Hills':'1014 N. Roxbury Drive, Beverly Hills, CA 90210', Malibu:'26814 Malibu Cove Colony, Malibu, CA 90265'};
 const TO = ['jake@clooco.com','sjc@clooco.com'];
 const hm = t => { const [H,M] = t.split(':').map(Number); return ((H+11)%12+1) + (M ? ':' + String(M).padStart(2,'0') : '') + (H < 12 ? 'am' : 'pm'); };
 const DAYS = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
@@ -218,7 +218,7 @@ const label = d => d.toLocaleDateString('en-US',{month:'short',day:'numeric'});
 function el(tag, props, ...kids) { const e = document.createElement(tag); for (const k in props||{}) { if (k === 'text') e.textContent = props[k]; else if (k.startsWith('on')) e[k] = props[k]; else e.setAttribute(k, props[k]); } e.append(...kids); return e; }
 
 function build() {
-  const head = el('tr', null, el('th', {text:'Day'}), ...COLS.map(c => el('th', null, c[1] + ' ' + c[2], el('small', {text:hm(c[4]) + '–' + hm(c[5])}))), el('th', {text:'Off / notes'}));
+  const head = el('tr', null, el('th', {text:'Day'}), ...COLS.map(c => el('th', {class:'hcol ' + (c[1] === 'Malibu' ? 'mb' : 'bh')}, (c[1] === 'Malibu' ? 'MB ' : 'BH ') + c[2], el('small', {text:hm(c[4]) + '–' + hm(c[5])}))), el('th', {text:'Off / notes'}));
   const body = DAYS.map((d,i) => el('tr', null,
     el('td', {class:'day'}, d, el('span', {id:'dl'+i})),
     ...COLS.map(c => { const k = 'd'+i+'_'+c[0]; const s = el('select', {id:k, 'aria-label': d + ' ' + c[1] + ' ' + c[2]}, el('option', {value:'', text:'—'}), ...EMP.map(n => el('option', {value:n, text:(n.match(/"([^"]+)"/)||[0,n.split(' ')[0]])[1].replace(/^Angie$/,'Angie')})), el('option', {value:'__other', text:'Other / agency...'}));
@@ -266,7 +266,7 @@ function fill() {
     offs.forEach(t => { if (COLS.some(c => (doc.cells||{})['d'+i+'_'+c[0]] === t.emp)) flags.push(t.emp + ' is scheduled on ' + d + ' but is off'); });
   });
   const sum = $('sum'); sum.replaceChildren();
-  sum.append(el('span', {class: gaps ? 'bad' : '', text: gaps ? gaps + ' open Main Floor / Upstairs shifts' : 'All Roxbury Main Floor and Upstairs shifts covered'}));
+  sum.append(el('span', {class: gaps ? 'bad' : '', text: gaps ? gaps + ' open Main Floor / Upstairs shifts' : 'All Beverly Hills Main Floor and Upstairs shifts covered'}));
   Object.keys(count).sort().forEach(n => { const k = count[n].size; sum.append(el('span', {class: k > 5 ? 'bad' : '', text: n + ': ' + k + ' day' + (k === 1 ? '' : 's') + (k > 5 ? ' (over 5)' : '')})); });
   flags.forEach(f => sum.append(el('span', {class:'bad', text:f})));
 }
@@ -305,7 +305,7 @@ $('pdf').onclick = async () => {
   if (!window.jspdf) return msg('The PDF tool is still loading. Try again in a moment.', true);
   const P = new window.jspdf.jsPDF({ orientation:'landscape', unit:'pt', format:'letter' });
   const W = 792, M = 36; let y = 50;
-  P.setFont('helvetica','normal'); P.setFontSize(8); P.setTextColor(110); P.text('SOLACE MANAGEMENT  ·  ROXBURY & MALIBU', M, y); y += 22;
+  P.setFont('helvetica','normal'); P.setFontSize(8); P.setTextColor(110); P.text('SOLACE MANAGEMENT  ·  BEVERLY HILLS & MALIBU', M, y); y += 22;
   P.setFont('helvetica','bold'); P.setFontSize(18); P.setTextColor(17); P.text('Staff Schedule  ·  ' + $('wk').textContent, M, y); y += 18;
   const cw = [62, 82, 82, 82, 82, 82, 82, 82, W - M*2 - 62 - 82*7];
   const hd = ['Day', ...COLS.map(c => c[1] + ' ' + c[2] + ' ' + hm(c[4]) + '–' + hm(c[5])), 'Off / notes'];
@@ -360,11 +360,11 @@ $('ics').onclick = async () => {
 };
 $('mail').onclick = () => {
   const list = shifts(); if (!list.length) return msg('Nobody is scheduled this week yet.', true);
-  const lines = DAYS.map((d,i) => { const on = COLS.map(c => { const v = (doc.cells||{})['d'+i+'_'+c[0]]; return v ? '  ' + c[1] + ' ' + c[2] + ' (' + hm(c[4]) + '–' + hm(c[5]) + '): ' + v : null; }).filter(Boolean); const off = (doc.off||{})['d'+i]; const tos = offOn(dayDate(i));
+  const lines = DAYS.map((d,i) => { const on = COLS.map(c => { const v = (doc.cells||{})['d'+i+'_'+c[0]]; return v ? '  ' + (c[1] === 'Malibu' ? '[MB] ' : '[BH] ') + c[1] + ' ' + c[2] + ' (' + hm(c[4]) + '–' + hm(c[5]) + '): ' + v : null; }).filter(Boolean); const off = (doc.off||{})['d'+i]; const tos = offOn(dayDate(i));
     return d + ' ' + label(dayDate(i)) + '\n' + (on.length ? on.join('\n') : '  Nobody scheduled') + (tos.length ? '\n  Off: ' + tos.map(t => t.emp + ' (' + t.type + (t.cover ? ', covered by ' + t.cover : '') + ')').join(', ') : '') + (off ? '\n  Notes: ' + off : ''); });
   const to = TO.concat(secMail() ? [secMail()] : []).join(',');
   const body = 'Hi Jake, SJC and Security,\n\nHere is who is on duty for the ' + $('wk').textContent.replace('Week of','week of') + '. The calendar file is attached; open it to add the shifts to your calendar.\n\n' + lines.join('\n\n') + '\n\nThank you,\nHouse Manager';
-  const url = 'mailto:' + to + '?subject=' + encodeURIComponent('[Solace] Staff Schedule (Roxbury and Malibu) - ' + (() => { const e = dayDate(6), o = {month:'short',day:'numeric'}; return wk.toLocaleDateString('en-US',o) + ' to ' + e.toLocaleDateString('en-US',o) + ', ' + e.getFullYear(); })()) + '&body=' + encodeURIComponent(body);
+  const url = 'mailto:' + to + '?subject=' + encodeURIComponent('[Solace] Staff Schedule (Beverly Hills and Malibu) - ' + (() => { const e = dayDate(6), o = {month:'short',day:'numeric'}; return wk.toLocaleDateString('en-US',o) + ' to ' + e.toLocaleDateString('en-US',o) + ', ' + e.getFullYear(); })()) + '&body=' + encodeURIComponent(body);
   if (!secMail()) msg('Add the security email above so L4S gets it too.', true); else msg('Email opened. Attach the calendar file and send.');
   const a = document.createElement('a'); a.href = url; document.body.append(a); a.click(); a.remove();
 };

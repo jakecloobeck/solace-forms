@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Solace Weekly Project Review</title>
-<meta name="description" content="Vendor visits and repairs for Roxbury and Malibu, rolled up into the weekly project review and next week's look-ahead.">
+<meta name="description" content="Vendor visits and repairs for Beverly Hills and Malibu, rolled up into the weekly project review and next week's look-ahead.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -54,7 +54,13 @@ button.no{background:var(--flagbg);color:var(--flagink);border-color:transparent
 pre{white-space:pre-wrap;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;font:14px/1.5 ui-monospace,Menlo,monospace;max-height:420px;overflow:auto}
 .foot{color:var(--mut);font-size:14px;margin:34px 0 40px}
 [hidden]{display:none!important}
-@media(max-width:700px){.nav .wk{flex-basis:100%;margin-right:0}}</style>
+@media(max-width:700px){.nav .wk{flex-basis:100%;margin-right:0}}.htag{display:inline-block;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:700;margin-right:8px;vertical-align:2px}
+.hs.bh,.hcol.bh{color:#0C447C}.hs.mb,.hcol.mb{color:#2a7bcf}
+.hs.bh .htag,.pill.bh{background:#E6F1FB;color:#0C447C}.hs.mb .htag,.pill.mb{background:#dcecfb;color:#185FA5}
+.sec.bh{border-left:5px solid #0C447C}.sec.mb{border-left:5px solid #378ADD}
+@media (prefers-color-scheme:dark){.hs.bh,.hcol.bh{color:#85B7EB}.hs.mb,.hcol.mb{color:#9fd0ff}}
+:root[data-theme=dark] .hs.bh{color:#85B7EB} :root[data-theme=dark] .hs.mb{color:#9fd0ff}
+</style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script>
 /* Solace shared helpers: save files (lets you pick a folder such as OneDrive) and turn an email into a PDF */
@@ -80,7 +86,7 @@ window.SolaceTextPdf = function (title, subtitle, text, colorOf) {
   const W = 612, M = 54, B = 742; let y = 56;
   const fix = s => String(s).replace(/[’‘]/g, "'").replace(/[“”]/g, '"').replace(/[–—]/g, '-').replace(/·/g, '-').replace(/…/g, '...').replace(/→/g, '->');
   doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(110);
-  doc.text('SOLACE MANAGEMENT, LLC  -  ROXBURY & MALIBU', M, y); y += 20;
+  doc.text('SOLACE MANAGEMENT, LLC  -  BEVERLY HILLS & MALIBU', M, y); y += 20;
   doc.setTextColor(17); doc.setFont('helvetica', 'bold'); doc.setFontSize(16);
   doc.splitTextToSize(fix(title), W - M * 2).forEach(l => { doc.text(l, M, y); y += 19; });
   if (subtitle) { doc.setFont('helvetica', 'normal'); doc.setFontSize(10); doc.setTextColor(90); doc.text(fix(subtitle), M, y); y += 8; }
@@ -129,8 +135,8 @@ window.SolaceSecurity = {
       <button type="button" id="next" aria-label="Next week">Next →</button>
     </div>
     <div class="sum" id="sum"></div>
-    <h2>Roxbury</h2><div id="w-Roxbury"></div>
-    <h2>Malibu</h2><div id="w-Malibu"></div>
+    <h2 class="hs bh"><span class="htag">BH</span>Beverly Hills</h2><div id="w-Beverly Hills"></div>
+    <h2 class="hs mb"><span class="htag">MB</span>Malibu</h2><div id="w-Malibu"></div>
     <h2>Next Week's Look-Ahead</h2><div id="ahead"></div>
   </section>
 
@@ -140,7 +146,7 @@ window.SolaceSecurity = {
     <div class="card">
       <form id="f">
         <div><label for="f_type">Type</label><select id="f_type"><option value="vendor">Vendor visit</option><option value="repair">Repair</option><option value="order">Order / purchase</option></select></div>
-        <div><label for="f_house">House</label><select id="f_house"><option>Roxbury</option><option>Malibu</option></select></div>
+        <div><label for="f_house">House</label><select id="f_house"><option>Beverly Hills</option><option>Malibu</option></select></div>
         <div><label for="f_date">Date</label><input id="f_date" type="date" required></div>
         <div><label for="f_time">Arrival time <span style="font-weight:400;color:var(--mut)">(optional)</span></label><input id="f_time" type="time"></div>
         <div class="span2"><label for="f_who" id="l_who">Vendor</label><input id="f_who" required placeholder="e.g. JB Pools"></div>
@@ -187,15 +193,16 @@ window.SolaceSecurity = {
     <button type="button" class="sm" id="backup">Download Backup</button>
     <label class="sm" style="margin:0"><span class="tab" style="display:inline-flex;align-items:center;min-height:36px;font-size:14px">Restore Backup</span><input type="file" id="restore" accept=".json" hidden></label>
   </div>
-  <p class="foot">Solace Management · Roxbury (1014 N. Roxbury Drive) and Malibu (26814 Malibu Cove Colony). Everything saves in this browser on this computer, so always use the same computer. Download a backup once a month.</p>
+  <p class="foot">Solace Management · Beverly Hills (1014 N. Roxbury Drive) and Malibu (26814 Malibu Cove Colony). Everything saves in this browser on this computer, so always use the same computer. Download a backup once a month.</p>
 </main>
 
 <script>
 (() => {
 const KEY = 'solace-project-review-v1';
 const TO = ['jake@clooco.com','sjc@clooco.com','edabaie@dabaiekelley.com'];
-const ADDR = {Roxbury:'1014 N. Roxbury Drive, Beverly Hills, CA 90210', Malibu:'26814 Malibu Cove Colony, Malibu, CA 90265'};
-const HOUSES = ['Roxbury','Malibu'];
+const ADDR = {'Beverly Hills':'1014 N. Roxbury Drive, Beverly Hills, CA 90210', Malibu:'26814 Malibu Cove Colony, Malibu, CA 90265'};
+const HOUSES = ['Beverly Hills','Malibu'];
+const TAG = {'Beverly Hills':'[BH]', Malibu:'[MB]'};
 const $ = id => document.getElementById(id);
 const pad = n => String(n).padStart(2,'0');
 const ymd = d => d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -221,7 +228,7 @@ async function attach(i, kind, file){ if (!file) return; if (file.size > 25e6) r
 async function openFile(i, kind){ const f = await fget(i.id+':'+kind); if (!f) return msg('That file isn’t on this computer.', true); download(f.name, f.blob); }
 const fileName = (i,kind) => (kind==='invoice'?(i.type==='order'?'Receipt':'Invoice'):'Proposal')+' - '+(i.who||i.what)+' - '+i.date+'.'+((i[kind]||'').split('.').pop()||'pdf');
 
-function load(){ try { return JSON.parse(localStorage.getItem(KEY)) || {items:[], notes:{}}; } catch(e){ return {items:[], notes:{}}; } }
+function load(){ let d; try { d = JSON.parse(localStorage.getItem(KEY)) || {items:[], notes:{}}; } catch(e){ d = {items:[], notes:{}}; } (d.items||[]).forEach(i => { if (i.house === 'Roxbury') i.house = 'Beverly Hills'; }); return d; }
 function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){ msg('Couldn’t save in this browser.', true); } }
 function msg(t,e){ $('msg').textContent = t; $('msg').className = e ? 'err' : ''; }
 const inWeek = (s,w) => { const d = parse(s); return d >= w && d < addDays(w,7); };
@@ -303,7 +310,7 @@ function render(){
   if (document.activeElement!==$('g_dec')) $('g_dec').value = n.dec || '';
   if (document.activeElement!==$('g_note')) $('g_note').value = n.note || '';
   $('pv').textContent = emailText();
-  $('subj').textContent = '[Solace] Weekly Project Review and Next Week’s Look-Ahead (Roxbury and Malibu) - ' + range(wk);
+  $('subj').textContent = '[Solace] Weekly Project Review and Next Week’s Look-Ahead (Beverly Hills and Malibu) - ' + range(wk);
   const D2 = weekData(wk); const nf = HOUSES.flatMap(h => D2[h].done.concat(D2[h].next)).reduce((a,i)=>a+(i.invoice?1:0)+(i.proposal?1:0),0);
   $('att').textContent = nf ? nf+' proposal/invoice file(s) for this review. Download them and attach them to the email.' : '';
 }
@@ -334,19 +341,19 @@ function emailText(){
   const out = ['Hi Jake, SJC and Elias,','','Here is the weekly project review for '+range(wk)+': every vendor visit, repair and order at each house, what got done, what is moving to next week, and next week’s look-ahead.'];
   const FL = [];
   HOUSES.forEach(h => { const d = D[h];
-    d.done.forEach(i => { const q = num(i.cost), f = num(i.final); if (q!=null && f!=null && f > q) FL.push([f > q*1.25 ? 'r' : 'a', h+': '+(i.who||i.what)+' came in at '+money(f)+', over the '+money(q)+' quote by '+money(f-q)]); });
-    d.rolled.forEach(i => FL.push([(i.rolled||0) >= 2 ? 'r' : 'a', h+': '+(i.who ? i.who+' - ' : '')+i.what+' not finished'+((i.rolled||0) >= 2 ? ', rolled '+i.rolled+' weeks' : ', moved to next week')]));
-    if (d.open.length) FL.push(['a', h+': '+d.open.length+' item(s) not marked Done or Not done']);
+    d.done.forEach(i => { const q = num(i.cost), f = num(i.final); if (q!=null && f!=null && f > q) FL.push([f > q*1.25 ? 'r' : 'a', TAG[h]+' '+h+': '+(i.who||i.what)+' came in at '+money(f)+', over the '+money(q)+' quote by '+money(f-q)]); });
+    d.rolled.forEach(i => FL.push([(i.rolled||0) >= 2 ? 'r' : 'a', TAG[h]+' '+h+': '+(i.who ? i.who+' - ' : '')+i.what+' not finished'+((i.rolled||0) >= 2 ? ', rolled '+i.rolled+' weeks' : ', moved to next week')]));
+    if (d.open.length) FL.push(['a', TAG[h]+' '+h+': '+d.open.length+' item(s) not marked Done or Not done']);
   });
   if ((n.dec||'').trim()) FL.push(['a','Decision needed (see below)']);
-  const DN = HOUSES.map(h => { const d = D[h]; if (!d.done.length) return null; const t = d.done.reduce((a,i)=>a+(costOf(i)||0),0); return '- '+h+': '+d.done.length+' done'+(t ? ', '+money(t) : '')+' ('+d.done.map(i => i.type==='order' ? i.what : (i.who||i.what)).join(', ')+')'; }).filter(Boolean);
+  const DN = HOUSES.map(h => { const d = D[h]; if (!d.done.length) return null; const t = d.done.reduce((a,i)=>a+(costOf(i)||0),0); return '- '+TAG[h]+' '+h+': '+d.done.length+' done'+(t ? ', '+money(t) : '')+' ('+d.done.map(i => i.type==='order' ? i.what : (i.who||i.what)).join(', ')+')'; }).filter(Boolean);
   out.push('','COMPLETED THIS WEEK', ...(DN.length ? DN : ['- Nothing marked done yet']));
   out.push('','FLAGGED THIS WEEK', ...(FL.length ? FL.map(f => '- '+(f[0]==='r'?'URGENT: ':'REVIEW: ')+f[1]) : ['- Nothing flagged']));
   HOUSES.forEach(h => {
     const d = D[h];
     const rolled = d.rolled.slice().sort((a,b)=>(b.rolled||0)-(a.rolled||0));
     const tot = d.done.reduce((a,i)=>a+(costOf(i)||0),0), nxt = d.next.reduce((a,i)=>a+(num(i.cost)||0),0);
-    out.push('','=== '+h.toUpperCase()+' ===','','DONE THIS WEEK', ...(d.done.length ? d.done.map(i=>line(i)) : ['- None']));
+    out.push('','=== '+TAG[h]+' '+h.toUpperCase()+' ===','','DONE THIS WEEK', ...(d.done.length ? d.done.map(i=>line(i)) : ['- None']));
     if (tot) out.push('Total this week: '+money(tot));
     out.push('','NOT FINISHED (MOVED TO NEXT WEEK)', ...(rolled.length ? rolled.map(i=>line(i,'rolled')) : ['- None']));
     if (d.open.length) out.push('','NOT MARKED YET', ...d.open.map(i=>line(i)));
@@ -387,7 +394,7 @@ $('prev').onclick = () => go(-1); $('next').onclick = () => go(1); $('now').oncl
 
 $('mail').onclick = () => {
   const D = weekData(wk); const unmarked = HOUSES.reduce((a,h)=>a+D[h].open.length,0);
-  const url = 'mailto:'+TO.join(',')+'?subject='+encodeURIComponent('[Solace] Weekly Project Review and Next Week’s Look-Ahead (Roxbury and Malibu) - '+range(wk))+'&body='+encodeURIComponent(emailText());
+  const url = 'mailto:'+TO.join(',')+'?subject='+encodeURIComponent('[Solace] Weekly Project Review and Next Week’s Look-Ahead (Beverly Hills and Malibu) - '+range(wk))+'&body='+encodeURIComponent(emailText());
   location.href = url;
   msg(unmarked ? 'Email opened. Note: '+unmarked+' item(s) still aren’t marked Done or Not done.' : 'Email opened. Check it and send.', !!unmarked);
 };
@@ -410,7 +417,8 @@ $('ics').onclick = () => {
   SolaceSave('Vendors Next Week '+ymd(addDays(wk,7))+'.ics', new Blob([L.map(fold).join('\r\n')+'\r\n'],{type:'text/calendar'}), 'ics').then(r => msg(r==='cancel' ? 'Not saved.' : 'Calendar file saved ('+nx.length+' vendor visits). Send it to security with Friday’s staff schedule.'));
 };
 $('pdf').onclick = async () => { let b; try { b = SolaceTextPdf('Weekly Project Review & Look-Ahead', range(wk), emailText().split('\n').slice(3, -3).join('\n'), (() => { let sec = ''; const G = [21,115,60]; return line => { const t = line.trim();
-      if (/^[A-Z][A-Z0-9 ()'’&/,.-]+$/.test(t) || /^===/.test(t)) { sec = t; return /^(COMPLETED|DONE) THIS WEEK$/.test(t) ? G : null; }
+      if (/^===/.test(t)) { sec = t; return /\[BH\]/.test(t) ? [12,68,124] : /\[MB\]/.test(t) ? [55,138,221] : null; }
+      if (/^[A-Z][A-Z0-9 ()'’&/,.-]+$/.test(t)) { sec = t; return /^(COMPLETED|DONE) THIS WEEK$/.test(t) ? G : null; }
       if (/^- URGENT:/.test(t)) return [185,28,28]; if (/^- REVIEW:/.test(t)) return [180,95,0];
       if (t === '- Nothing flagged') return G;
       if (/^(COMPLETED|DONE) THIS WEEK$/.test(sec) && (/^- /.test(t) && !/Nothing marked/.test(t) && t !== '- None' || /^Total this week/.test(t))) return G;

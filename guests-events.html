@@ -96,6 +96,12 @@ fieldset{border:0;margin:0;padding:0}
 .page .item.w-g{border-left:5px solid #2f7d4f}
 .page .rb input[value="Unsatisfactory"]:checked+span{background:#fde8e8;color:#b91c1c;border-color:#b91c1c}
 .page .rb input[value="Needs Improvement"]:checked+span{background:#fff1dc;color:#b45f00;border-color:#b45f00}
+.htag{display:inline-block;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:700;margin-right:8px;vertical-align:2px}
+.hs.bh,.hcol.bh{color:#0C447C}.hs.mb,.hcol.mb{color:#2a7bcf}
+.hs.bh .htag,.pill.bh{background:#E6F1FB;color:#0C447C}.hs.mb .htag,.pill.mb{background:#dcecfb;color:#185FA5}
+.sec.bh{border-left:5px solid #0C447C}.sec.mb{border-left:5px solid #378ADD}
+@media (prefers-color-scheme:dark){.hs.bh,.hcol.bh{color:#85B7EB}.hs.mb,.hcol.mb{color:#9fd0ff}}
+:root[data-theme=dark] .hs.bh{color:#85B7EB} :root[data-theme=dark] .hs.mb{color:#9fd0ff}
 .page .btnrow{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}
 .page .btnrow button{flex:0 0 auto}
 @media(max-width:700px){.page .nav .wk{flex-basis:100%;margin-right:0} .page .rating{grid-template-columns:1fr} .page .sec,.page .out{padding:16px}}
@@ -125,7 +131,7 @@ window.SolaceTextPdf = function (title, subtitle, text, colorOf) {
   const W = 612, M = 54, B = 742; let y = 56;
   const fix = s => String(s).replace(/[’‘]/g, "'").replace(/[“”]/g, '"').replace(/[–—]/g, '-').replace(/·/g, '-').replace(/…/g, '...').replace(/→/g, '->');
   doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(110);
-  doc.text('SOLACE MANAGEMENT, LLC  -  ROXBURY & MALIBU', M, y); y += 20;
+  doc.text('SOLACE MANAGEMENT, LLC  -  BEVERLY HILLS & MALIBU', M, y); y += 20;
   doc.setTextColor(17); doc.setFont('helvetica', 'bold'); doc.setFontSize(16);
   doc.splitTextToSize(fix(title), W - M * 2).forEach(l => { doc.text(l, M, y); y += 19; });
   if (subtitle) { doc.setFont('helvetica', 'normal'); doc.setFontSize(10); doc.setTextColor(90); doc.text(fix(subtitle), M, y); y += 8; }
@@ -162,7 +168,7 @@ window.SolaceSecurity = {
 
 <div class="sec"><h2 id="fh">Add Guests, an Event or a Meeting</h2><form id="f" onsubmit="return false"><div class="grid">
   <div><label for="kind">Type</label><select id="kind"><option>Guests staying</option><option>Event</option><option>Meeting</option><option>Family arriving</option></select></div>
-  <div><label for="house">House</label><select id="house"><option>Roxbury</option><option>Malibu</option></select></div>
+  <div><label for="house">House</label><select id="house"><option>Beverly Hills</option><option>Malibu</option></select></div>
   <div class="full"><label for="name">Name <span class="hint">(e.g. The Smiths, Holiday dinner)</span></label><input id="name"></div>
   <div><label for="d1">Start date</label><input id="d1" type="date"></div>
   <div><label for="d2">End date <span class="hint">(blank = same day)</span></label><input id="d2" type="date"></div>
@@ -181,7 +187,7 @@ window.SolaceSecurity = {
 <h2>Coming Up</h2><div id="list" class="list"></div>
 <details style="margin-top:14px"><summary style="cursor:pointer;font-weight:600">Past</summary><div id="past" class="list" style="margin-top:8px"></div></details>
 <div class="btns" style="margin-top:24px"><button type="button" class="sm" id="backup">Download Backup</button><label class="sm" style="margin:0"><span class="tab" style="display:inline-flex;align-items:center;min-height:36px;font-size:14px;cursor:pointer">Restore Backup</span><input type="file" id="restore" accept=".json" hidden></label></div>
-<p class="foot">Solace Management · Roxbury (1014 N. Roxbury Drive) and Malibu (26814 Malibu Cove Colony). Drafts save in this browser on this computer.</p>
+<p class="foot">Solace Management · Beverly Hills (1014 N. Roxbury Drive) and Malibu (26814 Malibu Cove Colony). Drafts save in this browser on this computer.</p>
 </main>
 <script>
 (() => {
@@ -199,9 +205,10 @@ function radios(name, opts){ return el('div',{class:'rb',role:'radiogroup'}, ...
 
 const HM = ['Guest rooms reset','Bars and candy bar stocked','Catering confirmed','Vendor COIs and W-9s on file','Vendor list sent to L4S','Parking or valet booked'];
 const SC = ['Guest list loaded in Envoy','Guards scheduled and briefed','Stanchions placed (breaker room)','Guard upstairs on cameras','Upstairs and basement closed off'];
-const ADDR = {Roxbury:'1014 N. Roxbury Drive, Beverly Hills, CA 90210', Malibu:'26814 Malibu Cove Colony, Malibu, CA 90265'};
+const ADDR = {'Beverly Hills':'1014 N. Roxbury Drive, Beverly Hills, CA 90210', Malibu:'26814 Malibu Cove Colony, Malibu, CA 90265'};
 const KEY = 'solace-guests-events';
 let S; try { S = JSON.parse(localStorage.getItem(KEY)) || []; } catch(e){ S = []; }
+S.forEach(e => { if (e.house === 'Roxbury') e.house = 'Beverly Hills'; });
 let cur = null;
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){ msg('Couldn’t save in this browser.', true); } };
 const chk = (id, list) => el('div', null, ...list.map((t,k) => el('label',{class:'rb',style:'display:flex;gap:8px;align-items:center;font-weight:500;margin:4px 0'}, el('input',{type:'checkbox',id:id+k,style:'position:static;opacity:1;width:20px;height:20px;min-height:0'}), t)));
@@ -215,9 +222,9 @@ const when = e => fd(e.d1) + (e.d2 && e.d2 !== e.d1 ? ' to ' + fd(e.d2) : '') + 
 function setForm(e){ cur = e || null; FIELDS.forEach(i => $(i).value = (e && e[i]) || ($(i).tagName==='SELECT' ? $(i).options[0].value : ''));
   HM.forEach((_,k) => $('hm'+k).checked = !!(e && e.hm && e.hm[k])); SC.forEach((_,k) => $('sc'+k).checked = !!(e && e.sc && e.sc[k]));
   $('fh').textContent = e ? 'Edit: ' + e.name : 'Add Guests, an Event or a Meeting'; }
-const subject = e => '[Solace] Event Brief: ' + e.name + ' (' + e.house + ') - ' + fd(e.d1) + (e.d2 && e.d2 !== e.d1 ? ' to ' + fd(e.d2) : '');
+const subject = e => '[Solace] Event Brief: ' + e.name + ' (' + (e.house === 'Malibu' ? '[MB] ' : '[BH] ') + e.house + ') - ' + fd(e.d1) + (e.d2 && e.d2 !== e.d1 ? ' to ' + fd(e.d2) : '');
 function body(e){
-  const L = ['Hi Jake, SJC and Security,','','Here is the brief for ' + e.name + ' at ' + e.house + '.','',
+  const L = ['Hi Jake, SJC and Security,','','Here is the brief for ' + e.name + ' at ' + (e.house === 'Malibu' ? '[MB] ' : '[BH] ') + e.house + '.','',
     'WHAT AND WHEN','- ' + e.kind + ': ' + e.name,'- ' + when(e),'- ' + ADDR[e.house],'- Guests: ' + (e.count || 'Not set') + (e.rooms ? ' | Areas: ' + e.rooms : ''),''];
   if (e.guests) L.push('GUESTS AND NEEDS', ...e.guests.split('\n').map(x => '- ' + x), '');
   if (e.vendors) L.push('VENDORS COMING', ...e.vendors.split('\n').map(x => '- ' + x), '');
@@ -238,7 +245,7 @@ async function ics(e){ const st = new Date().toISOString().replace(/[-:]/g,'').s
 async function pdf(e){ let b; try { b = SolaceTextPdf('Event Brief: ' + e.name, e.house + ' - ' + when(e), body(e).split('\n').slice(3,-3).join('\n')); } catch(x){ return msg('The PDF tool is still loading.', true); }
   msg(SolaceSaved(await SolaceSave('Event Brief ' + e.name.replace(/[^A-Za-z0-9 ]/g,'') + ' ' + e.d1 + '.pdf', b, 'pdf'), 'PDF')); }
 function item(e){ const done = (e.hm||[]).filter(Boolean).length + (e.sc||[]).filter(Boolean).length, all = HM.length + SC.length;
-  return el('div',{class:'item'}, el('div',null, el('span',{class:'pill',text:e.kind}), el('span',{class:'pill rp',text:e.house}), el('div',{class:'t',text:e.name}), el('div',{class:'m',text:when(e) + (e.count ? ' · ' + e.count + ' guests' : '') + ' · Checklist ' + done + '/' + all})),
+  return el('div',{class:'item'}, el('div',null, el('span',{class:'pill',text:e.kind}), el('span',{class:'pill ' + (e.house === 'Malibu' ? 'mb' : 'bh'),text:(e.house === 'Malibu' ? 'MB · ' : 'BH · ') + e.house}), el('div',{class:'t',text:e.name}), el('div',{class:'m',text:when(e) + (e.count ? ' · ' + e.count + ' guests' : '') + ' · Checklist ' + done + '/' + all})),
     el('div',{class:'btns'}, el('button',{class:'sm go',type:'button',text:'Email Brief',onclick:()=>sendMail(e)}), el('button',{class:'sm',type:'button',text:'Calendar',onclick:()=>ics(e)}), el('button',{class:'sm',type:'button',text:'PDF',onclick:()=>pdf(e)}),
       el('button',{class:'sm',type:'button',text:'Edit',onclick:()=>{ setForm(e); window.scrollTo({top:0,behavior:'smooth'}); }}),
       el('button',{class:'sm',type:'button',text:'Delete',onclick:(ev)=>{ const b = ev.target; if (b.dataset.arm) { S = S.filter(x => x !== e); save(); render(); } else { b.dataset.arm = 1; b.textContent = 'Tap again'; setTimeout(()=>{ b.textContent='Delete'; delete b.dataset.arm; },4000); } }}))); }

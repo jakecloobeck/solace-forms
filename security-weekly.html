@@ -96,6 +96,12 @@ fieldset{border:0;margin:0;padding:0}
 .page .item.w-g{border-left:5px solid #2f7d4f}
 .page .rb input[value="Unsatisfactory"]:checked+span{background:#fde8e8;color:#b91c1c;border-color:#b91c1c}
 .page .rb input[value="Needs Improvement"]:checked+span{background:#fff1dc;color:#b45f00;border-color:#b45f00}
+.htag{display:inline-block;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:700;margin-right:8px;vertical-align:2px}
+.hs.bh,.hcol.bh{color:#0C447C}.hs.mb,.hcol.mb{color:#2a7bcf}
+.hs.bh .htag,.pill.bh{background:#E6F1FB;color:#0C447C}.hs.mb .htag,.pill.mb{background:#dcecfb;color:#185FA5}
+.sec.bh{border-left:5px solid #0C447C}.sec.mb{border-left:5px solid #378ADD}
+@media (prefers-color-scheme:dark){.hs.bh,.hcol.bh{color:#85B7EB}.hs.mb,.hcol.mb{color:#9fd0ff}}
+:root[data-theme=dark] .hs.bh{color:#85B7EB} :root[data-theme=dark] .hs.mb{color:#9fd0ff}
 .page .btnrow{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}
 .page .btnrow button{flex:0 0 auto}
 @media(max-width:700px){.page .nav .wk{flex-basis:100%;margin-right:0} .page .rating{grid-template-columns:1fr} .page .sec,.page .out{padding:16px}}
@@ -125,7 +131,7 @@ window.SolaceTextPdf = function (title, subtitle, text, colorOf) {
   const W = 612, M = 54, B = 742; let y = 56;
   const fix = s => String(s).replace(/[’‘]/g, "'").replace(/[“”]/g, '"').replace(/[–—]/g, '-').replace(/·/g, '-').replace(/…/g, '...').replace(/→/g, '->');
   doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(110);
-  doc.text('SOLACE MANAGEMENT, LLC  -  ROXBURY & MALIBU', M, y); y += 20;
+  doc.text('SOLACE MANAGEMENT, LLC  -  BEVERLY HILLS & MALIBU', M, y); y += 20;
   doc.setTextColor(17); doc.setFont('helvetica', 'bold'); doc.setFontSize(16);
   doc.splitTextToSize(fix(title), W - M * 2).forEach(l => { doc.text(l, M, y); y += 19; });
   if (subtitle) { doc.setFont('helvetica', 'normal'); doc.setFontSize(10); doc.setTextColor(90); doc.text(fix(subtitle), M, y); y += 8; }
@@ -162,7 +168,7 @@ window.SolaceSecurity = {
 
 <div class="nav"><div class="wk" id="wk">Week</div><button type="button" id="prev">← Prev</button><button type="button" id="now">This week</button><button type="button" id="next">Next →</button></div>
 <form id="f" onsubmit="return false">
-<div class="sec"><h2>Roxbury</h2><div class="grid">
+<div class="sec bh"><h2 class="hs bh"><span class="htag">BH</span>Beverly Hills</h2><div class="grid">
   <div class="full"><label for="r_inc">Incidents <span class="hint">(what happened, when, how it was handled, CCTV saved?) Leave blank for None.</span></label><textarea id="r_inc"></textarea></div>
   <div><label for="r_rounds">Rounds done per shift</label><input id="r_rounds" inputmode="numeric" placeholder="e.g. 4"></div>
   <div><label for="r_found">Anything found on rounds <span class="hint">(blank = None)</span></label><input id="r_found" placeholder="Unsecured doors, water, power, persons"></div>
@@ -177,7 +183,7 @@ window.SolaceSecurity = {
   <div class="full"><label for="r_sys_n">If issues, details</label><input id="r_sys_n"></div>
   <div class="full"><label for="r_wo">Work orders sent to the House Manager <span class="hint">(blank = None)</span></label><textarea id="r_wo"></textarea></div>
 </div></div>
-<div class="sec"><h2>Malibu</h2><div class="grid">
+<div class="sec mb"><h2 class="hs mb"><span class="htag">MB</span>Malibu</h2><div class="grid">
   <div class="full"><label for="m_all">Incidents, visitors, systems <span class="hint">(blank = Not covered by L4S)</span></label><textarea id="m_all"></textarea></div>
 </div></div>
 <div class="sec"><h2>Both Houses</h2><div class="grid">
@@ -189,7 +195,7 @@ window.SolaceSecurity = {
 <div class="out"><h3>Subject</h3><p id="subj"></p>
 <h3>Preview</h3><pre id="pv"></pre></div>
 </form>
-<p class="foot">Solace Management · Roxbury (1014 N. Roxbury Drive) and Malibu (26814 Malibu Cove Colony). Drafts save in this browser on this computer.</p>
+<p class="foot">Solace Management · Beverly Hills (1014 N. Roxbury Drive) and Malibu (26814 Malibu Cove Colony). Drafts save in this browser on this computer.</p>
 </main>
 <script>
 (() => {
@@ -216,11 +222,11 @@ function restore(){ let d = {}; try { d = JSON.parse(localStorage.getItem(KEY())
   IDS.forEach(i => { const e = $(i); if (e) e.value = d[i] || ''; else document.querySelectorAll('input[name="'+i+'"]').forEach(r => r.checked = r.value === d[i]); });
   if (!$('b_name').value) $('b_name').value = localStorage.getItem('solace-security-name') || ''; }
 const or = (v, d) => v || d;
-const subject = () => '[Solace] Security Weekly (Roxbury and Malibu) - ' + range(wk);
+const subject = () => '[Solace] Security Weekly (Beverly Hills and Malibu) - ' + range(wk);
 const RED = [185,28,28], AMB = [180,95,0];
 function flags(){ const F = [];
-  if (val('r_sys') === 'Issues') F.push(['r','Systems issue at Roxbury' + (val('r_sys_n') ? ': ' + val('r_sys_n') : '')]);
-  if (val('r_inc')) F.push(['r','Incident at Roxbury: ' + val('r_inc')]);
+  if (val('r_sys') === 'Issues') F.push(['r','[BH] Systems issue at Beverly Hills' + (val('r_sys_n') ? ': ' + val('r_sys_n') : '')]);
+  if (val('r_inc')) F.push(['r','[BH] Incident at Beverly Hills: ' + val('r_inc')]);
   if (val('r_vend') === 'No') F.push(['a','Vendors did not match the vendor calendar' + (val('r_vend_n') ? ': ' + val('r_vend_n') : '')]);
   if (val('r_found')) F.push(['a','Found on rounds: ' + val('r_found')]);
   if (val('r_unusual')) F.push(['a','Unusual at the gate: ' + val('r_unusual')]);
@@ -230,7 +236,7 @@ function body(){
   const FL = flags();
   const L = ['Hi Jake and SJC,','','Here is this week’s security update from Lions 4 Security for ' + range(wk) + '.','',
     ...(FL.length ? ['FLAGGED THIS WEEK', ...FL.map(f => '- ' + (f[0] === 'r' ? 'URGENT: ' : 'REVIEW: ') + f[1]), ''] : ['FLAGGED THIS WEEK','- Nothing flagged','']),
-    '=== ROXBURY ===','',
+    '=== [BH] BEVERLY HILLS ===','',
     'INCIDENTS','- ' + or(val('r_inc'),'None'),'',
     'ROUNDS AND LOCK-UP','- Rounds per shift: ' + or(val('r_rounds'),'[not entered]'),'- Anything found: ' + or(val('r_found'),'None'),'',
     'ACCESS AND VISITORS','- Envoy check-ins: ' + or(val('r_env'),'[not entered]'),'- Anything unusual: ' + or(val('r_unusual'),'None'),
@@ -239,7 +245,7 @@ function body(){
     'MAIL AND PACKAGES','- USPS emails sent to Jake: ' + or(val('r_usps'),'0'),'- Packages logged in the thread: ' + or(val('r_pkg'),'0'),'',
     'SYSTEMS','- Cameras, gates, alarms, generator, server room: ' + or(val('r_sys'),'[not entered]') + (val('r_sys')==='Issues' && val('r_sys_n') ? ' - ' + val('r_sys_n') : ''),'',
     'WORK ORDERS SENT TO THE HOUSE MANAGER','- ' + or(val('r_wo'),'None'),'',
-    '=== MALIBU ===','- ' + or(val('m_all'),'Not covered by L4S'),'',
+    '=== [MB] MALIBU ===','- ' + or(val('m_all'),'Not covered by L4S'),'',
     '=== BOTH HOUSES ===','','NEXT WEEK','- ' + or(val('b_next'),'None'),'','DECISIONS NEEDED','- ' + or(val('b_dec'),'None'),'',
     'Thank you,', or(val('b_name'),'L4S Supervisor')];
   return L.join('\n');
@@ -250,7 +256,7 @@ const go = n => { wk = addDays(wk, 7*n); restore(); render(); msg(''); };
 $('prev').onclick = () => go(-1); $('next').onclick = () => go(1); $('now').onclick = () => { wk = monday(new Date()); restore(); render(); msg(''); };
 $('send').onclick = () => { const miss = ['r_rounds','r_env','r_vend','r_sys'].filter(i => !val(i)); openMail(TO, subject(), body()); msg(miss.length ? 'Email opened. Some numbers were left blank; they show as [not entered].' : 'Email opened. Check it and send.', !!miss.length); };
 $('copy').onclick = async () => { try { await navigator.clipboard.writeText(body()); msg('Copied.'); } catch(e){ msg('Couldn’t copy. Select the preview and copy it.', true); } };
-$('pdf').onclick = async () => { let b; try { b = SolaceTextPdf('Security Weekly', range(wk) + ' - Lions 4 Security', body().split('\n').slice(3, -3).join('\n'), line => /^- URGENT:/.test(line) ? RED : /^- REVIEW:/.test(line) ? AMB : /^- Nothing flagged$|: Yes$|: All working$/.test(line.trim()) ? [21,115,60] : null); } catch(e){ return msg('The PDF tool is still loading. Check the internet connection.', true); } msg(SolaceSaved(await SolaceSave('Security Weekly ' + ymd(wk) + '.pdf', b, 'pdf'), 'PDF')); };
+$('pdf').onclick = async () => { let b; try { b = SolaceTextPdf('Security Weekly', range(wk) + ' - Lions 4 Security', body().split('\n').slice(3, -3).join('\n'), line => /^- URGENT:/.test(line) ? RED : /^- REVIEW:/.test(line) ? AMB : /^=== \[BH\]/.test(line) ? [12,68,124] : /^=== \[MB\]/.test(line) ? [55,138,221] : /^- Nothing flagged$|: Yes$|: All working$/.test(line.trim()) ? [21,115,60] : null); } catch(e){ return msg('The PDF tool is still loading. Check the internet connection.', true); } msg(SolaceSaved(await SolaceSave('Security Weekly ' + ymd(wk) + '.pdf', b, 'pdf'), 'PDF')); };
 let armed = false; $('clear').onclick = () => { if (!armed) { armed = true; $('clear').textContent = 'Tap again to clear'; setTimeout(() => { armed = false; $('clear').textContent = 'Clear This Week'; }, 4000); return; } armed = false; $('clear').textContent = 'Clear This Week'; try { localStorage.removeItem(KEY()); } catch(e){} restore(); render(); msg('Cleared.'); };
 restore(); render();
 
