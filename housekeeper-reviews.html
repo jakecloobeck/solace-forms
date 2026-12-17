@@ -168,7 +168,7 @@ window.SolaceSecurity = {
 <header>
   <h1>Monthly Housekeeper Reviews</h1>
   <p>One review per housekeeper, every month. Fill in each one and save it, download the PDF to print and sign, then tap Open the Email: it opens already written to Jake and Elias, with every rating, anything that needs attention, and the subject filled in. Attach the signed PDFs and send. Never sent to SJC.</p>
-  <div class="who">House Manager · To Jake and Elias only, by the 5th · Never SJC</div>
+  <div class="who">Housekeeping Manager · To Jake and Elias only, by the 5th · Never SJC</div>
 </header>
 <main>
 <div id="msg" role="status"></div>
@@ -192,7 +192,7 @@ window.SolaceSecurity = {
   <div><label>Overall rating</label><div id="ov_box"></div></div>
   <div class="full"><label for="goals">Goals for next month <span class="hint">(specific, checkable on the logs)</span></label><textarea id="goals"></textarea></div>
   <div class="full"><label for="ec">Employee comments <span class="hint">(optional)</span></label><textarea id="ec"></textarea></div>
-  <div class="full"><label for="by">Reviewed by</label><input id="by" placeholder="House Manager"></div>
+  <div class="full"><label for="by">Reviewed by</label><input id="by" placeholder="Housekeeping Manager"></div>
   <div class="full btns"><button type="button" class="go" id="save">Save This Review</button><button type="button" id="pdf">Download PDF to Sign</button><button type="button" id="new">Start a New One</button></div>
 </div></form></div>
 <h2>This Month’s Reviews</h2><div id="list" class="list"></div>
@@ -218,7 +218,7 @@ function radios(name, opts){ return el('div',{class:'rb',role:'radiogroup'}, ...
 const TO = ['jake@clooco.com','edabaie@dabaiekelley.com'];
 const EMP = ['Angie Martinez','Angela "Cory" Monge','Erika Trevino','Mary Romero','Rita Monteza','Vilma Lopez'];
 const RATE = ['Exceeds','Meets','Needs Improvement','Unsatisfactory'];
-const AREAS = [['clean','Cleaning Standards','Areas meet the Bible and shift standards'],['shift','Shift Responsibilities','Follows her shift sheet; stays on her floor'],['time','Time Management and Punctuality','On time per Gusto; no backlog'],['detail','Attention to Detail','Restocks, expirations, spa protocols, resets'],['team','Teamwork and Communication','Flags issues to the House Manager'],['init','Initiative and Problem-Solving','Fixes what is out of place unasked'],['disc','Discretion and Professionalism','Guests, privacy, confidentiality']];
+const AREAS = [['clean','Cleaning Standards','Areas meet the Bible and shift standards'],['shift','Shift Responsibilities','Follows her shift sheet; stays on her floor'],['time','Time Management and Punctuality','On time per Gusto; no backlog'],['detail','Attention to Detail','Restocks, expirations, spa protocols, resets'],['team','Teamwork and Communication','Flags issues to the Housekeeping Manager'],['init','Initiative and Problem-Solving','Fixes what is out of place unasked'],['disc','Discretion and Professionalism','Guests, privacy, confidentiality']];
 $('emp').append(el('option',{value:'',text:'Choose'}), ...EMP.map(n => el('option',{text:n})));
 AREAS.forEach(a => $('rates').append(el('div',{class:'rating'}, el('label',null, a[1], el('span',{class:'hint',text:a[2]})), radios('r_'+a[0], RATE))));
 $('lg_box').append(radios('lg',['Met','Partly met','Not met','No goals last month']));
@@ -299,7 +299,7 @@ function body(){
   });
   const missing = EMP.filter(n => !month()[n]);
   if (rs.length && missing.length) L.push('','NOT REVIEWED THIS MONTH','- ' + missing.join(', '));
-  L.push('','Thank you,', or(rs[0] && rs[0].by,'House Manager'));
+  L.push('','Thank you,', or(rs[0] && rs[0].by,'Housekeeping Manager'));
   return L.join('\n');
 }
 function render(){
@@ -333,7 +333,7 @@ function pdf(r){
   head('Goals'); row('Last month’s goals', r.lg); row('Next month', r.goals);
   head('Overall'); row('Overall rating', r.ov); row('Employee comments', r.ec);
   need(150); y += 30;
-  ['Employee Signature','House Manager Signature','Solace Management, LLC (Jake Cloobeck)'].forEach(s => { doc.setDrawColor(120); doc.line(M, y, M + 300, y); doc.line(M + 340, y, W - M, y); t('',8,false,90); doc.text(s, M, y + 11); doc.text('Date', M + 340, y + 11); y += 44; });
+  ['Employee Signature','Housekeeping Manager Signature','Solace Management, LLC (Jake Cloobeck)'].forEach(s => { doc.setDrawColor(120); doc.line(M, y, M + 300, y); doc.line(M + 340, y, W - M, y); t('',8,false,90); doc.text(s, M, y + 11); doc.text('Date', M + 340, y + 11); y += 44; });
   t('',8,false,110); doc.text('Signing confirms the review was discussed, not that the employee agrees. Never sent to SJC.', M, 760);
   SolaceSave('Housekeeper Review ' + mkey() + ' ' + r.emp.replace(/[^A-Za-z ]/g,'') + '.pdf', doc.output('blob'), 'pdf').then(x => msg(x === 'cancel' ? 'Not saved.' : 'PDF saved. Print it, go over it with ' + r.emp.split(' ')[0] + ', and both sign.'));
 }

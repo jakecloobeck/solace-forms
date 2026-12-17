@@ -26,7 +26,7 @@ header p{margin:0;color:var(--mut);max-width:72ch}
 <header>
   <h1>Weekly Staff Schedule</h1>
   <p>Who is on duty, at which house, every shift. Fill it in by Friday for the next week, log any approved time off below, then send it to the calendar so Jake, SJC and security know who is on and who is off. Highlighted means a Main Floor or Upstairs shift has nobody, someone is booked twice in one day, or someone is over 5 days.</p>
-  <div class="who">House Manager fills it in · Sent to Jake, SJC and Security · Saves on this computer</div>
+  <div class="who">Housekeeping Manager fills it in · Sent to Security, Jake and SJC copied · Saves on this computer</div>
 </header>
 
 <style>
@@ -60,7 +60,7 @@ td.dup select{border:2px solid var(--red);color:var(--red);font-weight:700}
   <div class="nav" style="border:0;margin-top:0;padding-top:0">
     <button type="button" id="copy">Copy last week</button>
     <button type="button" class="go" id="ics">1. Download calendar file</button>
-    <button type="button" class="go" id="mail">2. Email it to Security (Jake copied)</button>
+    <button type="button" class="go" id="mail">2. Email it to Security (Jake and SJC copied)</button>
     <button type="button" id="pdf">Save as PDF</button>
     <span id="load">Loading...</span>
   </div>
@@ -69,7 +69,7 @@ td.dup select{border:2px solid var(--red);color:var(--red);font-weight:700}
   <div class="scroll"><table id="grid"></table></div>
   <div class="sum" id="sum"></div>
   <h2 style="font-weight:700;font-size:24px;margin:30px 0 4px">Time Off</h2>
-  <p style="color:var(--mut);margin:0 0 10px">When the House Manager approves time off, log it here. It shows as Off on the schedule, goes in Friday’s email and calendar file, and you can save a calendar file for it right away.</p>
+  <p style="color:var(--mut);margin:0 0 10px">When the Housekeeping Manager approves time off, log it here. It shows as Off on the schedule, goes in Friday’s email and calendar file, and you can save a calendar file for it right away.</p>
   <div class="tobox" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 14px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px">
     <div><label class="tl" for="to_emp">Housekeeper</label><select id="to_emp"></select></div>
     <div><label class="tl" for="to_from">First day off</label><input id="to_from" type="date"></div>
@@ -362,10 +362,11 @@ $('mail').onclick = () => {
   const list = shifts(); if (!list.length) return msg('Nobody is scheduled this week yet.', true);
   const lines = DAYS.map((d,i) => { const on = COLS.map(c => { const v = (doc.cells||{})['d'+i+'_'+c[0]]; return v ? '  ' + (c[1] === 'Malibu' ? '[MB] ' : '[BH] ') + c[1] + ' ' + c[2] + ' (' + hm(c[4]) + '–' + hm(c[5]) + '): ' + v : null; }).filter(Boolean); const off = (doc.off||{})['d'+i]; const tos = offOn(dayDate(i));
     return d + ' ' + label(dayDate(i)) + '\n' + (on.length ? on.join('\n') : '  Nobody scheduled') + (tos.length ? '\n  Off: ' + tos.map(t => t.emp + ' (' + t.type + (t.cover ? ', covered by ' + t.cover : '') + ')').join(', ') : '') + (off ? '\n  Notes: ' + off : ''); });
-  const to = (secMail() || '') + '?cc=jake@clooco.com&';
-  const body = 'Hi,\n\nHere is who is on duty for the ' + $('wk').textContent.replace('Week of','week of') + '. The calendar file is attached; open it to add the shifts to your calendar.\n\n' + lines.join('\n\n') + '\n\nThank you,\nHouse Manager';
+  const to = (secMail() || '') + '?cc=jake@clooco.com,sjc@clooco.com&';
+  const body = 'Hi,\n\nHere is who is on duty for the ' + $('wk').textContent.replace('Week of','week of') + '. The calendar file is attached; open it to add the shifts to your calendar.\n\n' + lines.join('\n\n') + '\n\nThank you,\nHousekeeping Manager';
   const url = 'mailto:' + to + 'subject=' + encodeURIComponent('[Solace] Staff Schedule (Beverly Hills and Malibu) - ' + (() => { const e = dayDate(6), o = {month:'short',day:'numeric'}; return wk.toLocaleDateString('en-US',o) + ' to ' + e.toLocaleDateString('en-US',o) + ', ' + e.getFullYear(); })()) + '&body=' + encodeURIComponent(body);
-  if (!secMail()) msg('Add the security email above, or type it in the To line. Jake and SJC get the schedule in the Friday Packet.', true); else msg('Email opened to security with Jake copied. Attach the calendar file and send. Jake and SJC also get the schedule in the Friday Packet.');
+  try { localStorage.setItem('solace-sent:schedule', ymd(wk)); } catch(e){}
+  if (!secMail()) msg('Add the security email above, or type it in the To line. Jake and SJC are copied.', true); else msg('Email opened to security with Jake and SJC copied. Attach the calendar file and send.');
   const a = document.createElement('a'); a.href = url; document.body.append(a); a.click(); a.remove();
 };
 build(); toRender(); fill();

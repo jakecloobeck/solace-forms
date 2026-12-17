@@ -116,7 +116,7 @@ window.SolaceSecurity = {
 <header>
   <h1>Weekly Project Review</h1>
   <p>Add every vendor visit, repair and order here as it comes up, with the contact, the cost and the proposal, invoice or receipt. On Friday, mark each one Done or Not done. Done items go into this week's review. Not done items move to next week automatically. Then send the email: it writes itself.</p>
-  <div class="who">House Manager · Sent to Jake, SJC and Elias every Friday by 5 PM · Saves on this computer</div>
+  <div class="who">Vendor Project Manager · Sent to Jake, SJC and Elias every Friday by 5 PM · Saves on this computer</div>
 </header>
 <main>
   <div class="tabs" role="tablist">
@@ -178,7 +178,7 @@ window.SolaceSecurity = {
     </div>
     <div class="btns" style="margin:10px 0">
       <button type="button" class="go" id="mail">1. Friday Packet to Jake, SJC and Elias</button>
-      <button type="button" class="go" id="secmail">2. Schedule to Security</button>
+      <button type="button" class="go" id="secmail">2. Vendor Visits to Security</button>
       <button type="button" id="copy">Copy the Text</button>
       <button type="button" id="ics">Calendar File for Next Week's Vendors</button>
       <button type="button" class="go" id="pdf">Save as PDF</button>
@@ -282,7 +282,7 @@ function changeMail(i, h){
   const sub = '[Solace] Schedule Change: '+(i.who||i.what)+' ('+i.house+') - '+fmt(h.from)+' to '+fmt(i.date);
   const body = ['Hi Jake'+(sec?' and Security':'')+',','','A '+(i.type==='vendor'?'vendor visit':i.type==='order'?'delivery':'repair')+' at '+TAG[i.house]+' '+i.house+' has moved.','',
     '- What: '+(i.who?i.who+' - ':'')+i.what+(i.where?' ('+i.where+')':''),'- Was: '+fmt(h.from),'- Now: '+fmt(i.date)+(i.time?' at '+t12(i.time):''),'- Reason: '+h.reason+(h.note?' - '+h.note:''),
-    (i.rolled>=2?'- Moved '+i.rolled+' times so far':null),'','Security: please update the vendor calendar and gate list.','','Thank you,','House Manager'].filter(x=>x!==null).join('\n');
+    (i.rolled>=2?'- Moved '+i.rolled+' times so far':null),'','Security: please update the vendor calendar and gate list.','','Thank you,','Vendor Project Manager'].filter(x=>x!==null).join('\n');
   location.href = 'mailto:'+to.join(',')+'?subject='+encodeURIComponent(sub)+'&body='+encodeURIComponent(body);
 }
 function reschedPanel(i){
@@ -358,7 +358,7 @@ function render(){
   $('pv').textContent = emailText();
   $('subj').textContent = '[Solace] Weekly Project Review and Next Week’s Look-Ahead (Beverly Hills and Malibu) - ' + range(wk);
   $('subj').textContent = packetSubject();
-  const sc = schedFor(addDays(wk,7)); $('att').textContent = sc.has ? 'Next week’s staff schedule is included.' : 'No staff schedule saved for next week yet. Fill it in on the Staff Schedule page first.';
+  $('att').textContent = 'The staff schedule is sent separately by the Housekeeping Manager.';
 }
 
 const moved = i => { const h = (i.history||[]).slice(-1)[0]; return (h && h.reason && h.reason!=='Not finished' ? h.reason.toLowerCase()+', moved to ' : 'not finished, moved to ')+fmt(i.date)+(h && h.note ? ' ('+h.note+')' : ''); };
@@ -385,7 +385,7 @@ function line(i, kind){
 function emailText(){
   const D = weekData(wk), n = S.notes[wkey(wk)] || {};
   const wkTxt = wk.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});
-  const out = ['Hi Jake, SJC and Elias,','','Here is the Friday packet for '+range(wk)+': every vendor visit, repair and order at each house, what got done, what moved, next week’s look-ahead, and next week’s staff schedule.'];
+  const out = ['Hi Jake, SJC and Elias,','','Here is the Friday packet for '+range(wk)+': every vendor visit, repair and order at each house, what got done, what moved and next week’s look-ahead.'];
   const FL = [];
   HOUSES.forEach(h => { const d = D[h];
     d.done.forEach(i => { const q = num(i.cost), f = num(i.final); if (q!=null && f!=null && f > q) FL.push([f > q*1.25 ? 'r' : 'a', TAG[h]+' '+h+': '+(i.who||i.what)+' came in at '+money(f)+', over the '+money(q)+' quote by '+money(f-q)]); });
@@ -393,7 +393,6 @@ function emailText(){
     if (d.open.length) FL.push(['a', TAG[h]+' '+h+': '+d.open.length+' item(s) not marked Done or Not done']);
   });
   if ((n.dec||'').trim()) FL.push(['a','Decision needed (see below)']);
-  { const sc0 = schedFor(addDays(wk,7)); if (!sc0.has) FL.push(['a','Next week’s staff schedule isn’t filled in']); else if (sc0.open.length) FL.push(['a',sc0.open.length+' Main Floor / Upstairs shift(s) next week have nobody']); }
   const DN = HOUSES.map(h => { const d = D[h]; if (!d.done.length) return null; const t = d.done.reduce((a,i)=>a+(costOf(i)||0),0); return '- '+TAG[h]+' '+h+': '+d.done.length+' done'+(t ? ', '+money(t) : '')+' ('+d.done.map(i => i.type==='order' ? i.what : (i.who||i.what)).join(', ')+')'; }).filter(Boolean);
   out.push('','COMPLETED THIS WEEK', ...(DN.length ? DN : ['- Nothing marked done yet']));
   out.push('','FLAGGED THIS WEEK', ...(FL.length ? FL.map(f => '- '+(f[0]==='r'?'URGENT: ':'REVIEW: ')+f[1]) : ['- Nothing flagged']));
@@ -409,14 +408,11 @@ function emailText(){
     if (nxt) out.push('Quoted for next week: '+money(nxt));
     if (d.paper.length) out.push('','PAPERWORK', ...d.paper.map(i=>'- '+(i.who||i.what)+': '+i.paper));
   });
-  const sc = schedFor(addDays(wk,7));
-  out.push('','=== STAFF SCHEDULE NEXT WEEK ('+range(addDays(wk,7))+') ===', ...(sc.has ? sc.lines : ['- Not filled in yet']));
-  if (sc.has && sc.open.length) out.push('- Open Main Floor / Upstairs shifts: '+sc.open.join(', '));
   out.push('','=== DECISIONS NEEDED ===', (n.dec||'').trim() || 'None');
   const fw = HOUSES.flatMap(h => D[h].done.concat(D[h].next, D[h].open)).filter(i => i.proposalSent||i.invoiceSent);
   if (fw.length) out.push('','=== FORWARDED TO JAKE ===', ...fw.map(i => '- '+(i.who||i.what)+': '+[i.proposalSent?'proposal':null, i.invoiceSent?(i.type==='order'?'receipt':'invoice'):null].filter(Boolean).join(' and ')));
   if ((n.note||'').trim()) out.push('','=== OTHER ===', n.note.trim());
-  out.push('','Thank you,','House Manager');
+  out.push('','Thank you,','Vendor Project Manager');
   return out.join('\n');
 }
 
@@ -446,7 +442,7 @@ $('mail').onclick = async () => {
   let body = emailText(); try { body += '\n\n\nSOLACE DATA (backup for the Project Review and Staff Schedule pages, do not edit)\n' + await packData(); } catch(e){}
   location.href = 'mailto:'+TO.join(',')+'?subject='+encodeURIComponent(packetSubject())+'&body='+encodeURIComponent(body);
   try { localStorage.setItem('solace-sent:packet', ymd(wk)); } catch(e){}
-  msg(unmarked ? 'Email opened. Note: '+unmarked+' item(s) still aren’t marked Done or Not done. Next: tap 2. Schedule to Security.' : 'Email opened. Check it and send. Next: tap 2. Schedule to Security.', !!unmarked);
+  msg(unmarked ? 'Email opened. Note: '+unmarked+' item(s) still aren’t marked Done or Not done. Next: tap 2. Vendor Visits to Security.' : 'Email opened. Check it and send. Next: tap 2. Vendor Visits to Security.', !!unmarked);
 };
 $('copy').onclick = async () => { try { await navigator.clipboard.writeText(emailText()); msg('Copied. Paste it into an email to Jake, SJC and Elias.'); } catch(e){ msg('Couldn’t copy. Select the preview text and copy it.', true); } };
 
@@ -487,13 +483,13 @@ function schedFor(w){
   }
   return { has: !!(d && d.cells && Object.values(d.cells).some(Boolean)), lines, open };
 }
-const packetSubject = () => '[Solace] Friday Packet: Weekly Project Review and Staff Schedule (Beverly Hills and Malibu) - '+range(wk);
+const packetSubject = () => '[Solace] Friday Packet: Weekly Project Review (Beverly Hills and Malibu) - '+range(wk);
 function visitsNext(){ return S.items.filter(i => i.status!=='done' && inWeek(i.date, addDays(wk,7))).sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||''))); }
 $('secmail').onclick = () => {
-  const sec = SolaceSecurity.get(); const nw = addDays(wk,7); const sc = schedFor(nw);
+  const sec = SolaceSecurity.get(); const nw = addDays(wk,7);
   const v = visitsNext().map(i => '- '+fmt(i.date)+(i.time?' '+t12(i.time):'')+' · '+TAG[i.house]+' '+i.house+' · '+(i.who||i.what)+(i.who?' ('+i.what+')':'')+(i.where?' · '+i.where:''));
-  const body = ['Hi,','','Here is next week’s staff schedule and vendor visits for '+range(nw)+'.','','STAFF ON DUTY', ...(sc.has?sc.lines:['- Not filled in yet']),'','VENDOR VISITS (please add to the gate list)', ...(v.length?v:['- None booked yet']),'','Any change during the week comes as a Schedule Change email.','','Thank you,','House Manager'].join('\n');
-  location.href = 'mailto:'+(sec||'')+'?cc=jake@clooco.com&subject='+encodeURIComponent('[Solace] Staff Schedule and Vendor Visits (Beverly Hills and Malibu) - '+range(nw))+'&body='+encodeURIComponent(body);
+  const body = ['Hi,','','Here are next week’s vendor visits for '+range(nw)+'. The staff schedule comes separately from the Housekeeping Manager.','','VENDOR VISITS (please add to the gate list)', ...(v.length?v:['- None booked yet']),'','Any change during the week comes as a Schedule Change email.','','Thank you,','Vendor Project Manager'].join('\n');
+  location.href = 'mailto:'+(sec||'')+'?cc=jake@clooco.com&subject='+encodeURIComponent('[Solace] Vendor Visits (Beverly Hills and Malibu) - '+range(nw))+'&body='+encodeURIComponent(body);
   try { localStorage.setItem('solace-sent:security', ymd(wk)); } catch(e){}
   msg(sec ? 'Email opened to security, with Jake copied. No costs are included.' : 'Email opened. Add the security supervisor’s email in the To line (save it on the Staff Schedule page so it fills in next time).', !sec);
 };

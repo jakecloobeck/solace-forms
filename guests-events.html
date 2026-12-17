@@ -167,8 +167,8 @@ window.SolaceSecurity = {
 <body class="page">
 <header>
   <h1>Guests & Events</h1>
-  <p>Add guests staying, events and meetings at either house. Each one gets an event brief email to Jake, SJC and security, a calendar file, and a PDF. Tick off each lead’s checklist as it gets done and send the brief again if anything changes.</p>
-  <div class="who">House Manager · Brief to Jake, SJC and Security</div>
+  <p>Guests, family and meetings are the Personal Assistant’s. Events are the Vendor Project Manager’s. Add them for either house. Each one gets an event brief email to Jake, SJC and security, a calendar file, and a PDF. Tick off each lead’s checklist as it gets done and send the brief again if anything changes.</p>
+  <div class="who">Guests: Personal Assistant · Events: Vendor Project Manager · Brief to Jake, SJC and Security</div>
 </header>
 <main>
 <div id="msg" role="status"></div>
@@ -186,7 +186,7 @@ window.SolaceSecurity = {
   <div class="full"><label for="guests">Guest names and needs <span class="hint">(dietary, arrival times, cars)</span></label><textarea id="guests"></textarea></div>
   <div class="full"><label for="vendors">Vendors coming <span class="hint">(catering, rentals, valet, with arrival times)</span></label><textarea id="vendors"></textarea></div>
   <div class="full"><label for="notes">Notes</label><textarea id="notes"></textarea></div>
-  <div><label>House Manager checklist</label><div id="hm_box"></div></div>
+  <div><label>Housekeeping Manager checklist</label><div id="hk_box"></div><label style="margin-top:12px">Vendor Project Manager checklist</label><div id="hm_box"></div></div>
   <div><label>Security checklist</label><div id="sc_box"></div></div>
   <div class="full"><label for="sec">Security (L4S) email <span class="hint">(saved for next time)</span></label><input id="sec" type="email" placeholder="L4S supervisor email"></div>
   <div class="full btns"><button type="button" class="go" id="save">Save</button><button type="button" id="new">Start a New One</button></div>
@@ -218,8 +218,8 @@ let S; try { S = JSON.parse(localStorage.getItem(KEY)) || []; } catch(e){ S = []
 S.forEach(e => { if (e.house === 'Roxbury') e.house = 'Beverly Hills'; });
 let cur = null;
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){ msg('Couldn’t save in this browser.', true); } };
-const chk = (id, list) => el('div', null, ...list.map((t,k) => el('label',{class:'rb',style:'display:flex;gap:8px;align-items:center;font-weight:500;margin:4px 0'}, el('input',{type:'checkbox',id:id+k,style:'position:static;opacity:1;width:20px;height:20px;min-height:0'}), t)));
-$('hm_box').append(chk('hm',HM)); $('sc_box').append(chk('sc',SC));
+const chk = (id, list, o=0) => el('div', null, ...list.map((t,k0) => { const k = k0 + o; return el('label',{class:'rb',style:'display:flex;gap:8px;align-items:center;font-weight:500;margin:4px 0'}, el('input',{type:'checkbox',id:id+k,style:'position:static;opacity:1;width:20px;height:20px;min-height:0'}), t); }));
+$('hk_box').append(chk('hm',HM.slice(0,2))); $('hm_box').append(chk('hm',HM.slice(2),2)); $('sc_box').append(chk('sc',SC));
 $('sec').value = SolaceSecurity.get(); $('sec').onchange = () => SolaceSecurity.set($('sec').value.trim());
 const FIELDS = ['kind','house','name','d1','d2','t1','t2','count','rooms','guests','vendors','notes'];
 const pd = s => { const [y,m,d] = s.split('-').map(Number); return new Date(y,m-1,d); };
@@ -229,15 +229,17 @@ const when = e => fd(e.d1) + (e.d2 && e.d2 !== e.d1 ? ' to ' + fd(e.d2) : '') + 
 function setForm(e){ cur = e || null; FIELDS.forEach(i => $(i).value = (e && e[i]) || ($(i).tagName==='SELECT' ? $(i).options[0].value : ''));
   HM.forEach((_,k) => $('hm'+k).checked = !!(e && e.hm && e.hm[k])); SC.forEach((_,k) => $('sc'+k).checked = !!(e && e.sc && e.sc[k]));
   $('fh').textContent = e ? 'Edit: ' + e.name : 'Add Guests, an Event or a Meeting'; }
+const owner = e => e.kind === 'Event' ? 'Vendor Project Manager' : 'Personal Assistant to SJC';
 const subject = e => '[Solace] Event Brief: ' + e.name + ' (' + (e.house === 'Malibu' ? '[MB] ' : '[BH] ') + e.house + ') - ' + fd(e.d1) + (e.d2 && e.d2 !== e.d1 ? ' to ' + fd(e.d2) : '');
 function body(e){
   const L = ['Hi Jake, SJC and Security,','','Here is the brief for ' + e.name + ' at ' + (e.house === 'Malibu' ? '[MB] ' : '[BH] ') + e.house + '.','',
     'WHAT AND WHEN','- ' + e.kind + ': ' + e.name,'- ' + when(e),'- ' + ADDR[e.house],'- Guests: ' + (e.count || 'Not set') + (e.rooms ? ' | Areas: ' + e.rooms : ''),''];
   if (e.guests) L.push('GUESTS AND NEEDS', ...e.guests.split('\n').map(x => '- ' + x), '');
   if (e.vendors) L.push('VENDORS COMING', ...e.vendors.split('\n').map(x => '- ' + x), '');
-  L.push('HOUSE MANAGER CHECKLIST', ...HM.map((t,k) => (e.hm && e.hm[k] ? '[x] ' : '[ ] ') + t), '', 'SECURITY CHECKLIST', ...SC.map((t,k) => (e.sc && e.sc[k] ? '[x] ' : '[ ] ') + t));
+  const ck = (t,k) => (e.hm && e.hm[k] ? '[x] ' : '[ ] ') + t;
+  L.push('HOUSEKEEPING MANAGER CHECKLIST', ...HM.slice(0,2).map((t,k) => ck(t,k)), '', 'VENDOR PROJECT MANAGER CHECKLIST', ...HM.slice(2).map((t,k) => ck(t,k+2)), '', 'SECURITY CHECKLIST', ...SC.map((t,k) => (e.sc && e.sc[k] ? '[x] ' : '[ ] ') + t));
   if (e.notes) L.push('', 'NOTES', e.notes);
-  L.push('', 'Thank you,', 'House Manager');
+  L.push('', 'Thank you,', owner(e));
   return L.join('\n');
 }
 function sendMail(e){ const to = ['jake@clooco.com','sjc@clooco.com'].concat(SolaceSecurity.get() ? [SolaceSecurity.get()] : []); openMail(to, subject(e), body(e)); msg(SolaceSecurity.get() ? 'Email opened. Check it and send.' : 'Email opened. Add the security email above so L4S gets it too.', !SolaceSecurity.get()); }

@@ -183,12 +183,12 @@ window.SolaceSecurity = {
   <div><label for="r_unusual">Anything unusual at the gate <span class="hint">(blank = None)</span></label><input id="r_unusual"></div>
   <div><label>Vendors matched the vendor calendar?</label><div id="r_vend_box"></div></div>
   <div><label for="r_vend_n">If no, details</label><input id="r_vend_n"></div>
-  <div><label for="r_id">ID photos approved by the House Manager or SJC <span class="hint">(blank = None)</span></label><input id="r_id"></div>
+  <div><label for="r_id">ID photos approved by the Personal Assistant or SJC <span class="hint">(blank = None)</span></label><input id="r_id"></div>
   <div><label for="r_usps">USPS emails sent to Jake</label><input id="r_usps" inputmode="numeric"></div>
   <div><label for="r_pkg">Packages logged in the thread</label><input id="r_pkg" inputmode="numeric"></div>
   <div><label>Cameras, gates, alarms, generator, server room</label><div id="r_sys_box"></div></div>
   <div class="full"><label for="r_sys_n">If issues, details</label><input id="r_sys_n"></div>
-  <div class="full"><label for="r_wo">Work orders sent to the House Manager <span class="hint">(blank = None)</span></label><textarea id="r_wo"></textarea></div>
+  <div class="full"><label for="r_wo">Repairs sent to the Vendor Project Manager <span class="hint">(blank = None)</span></label><textarea id="r_wo"></textarea></div>
 </div></div>
 <div class="sec mb"><h2 class="hs mb"><span class="htag">MB</span>Malibu</h2><div class="grid">
   <div class="full"><label for="m_all">Incidents, visitors, systems <span class="hint">(blank = Not covered by L4S)</span></label><textarea id="m_all"></textarea></div>
@@ -248,10 +248,10 @@ function body(){
     'ROUNDS AND LOCK-UP','- Rounds per shift: ' + or(val('r_rounds'),'[not entered]'),'- Anything found: ' + or(val('r_found'),'None'),'',
     'ACCESS AND VISITORS','- Envoy check-ins: ' + or(val('r_env'),'[not entered]'),'- Anything unusual: ' + or(val('r_unusual'),'None'),
     '- Vendors matched the vendor calendar: ' + or(val('r_vend'),'[not entered]') + (val('r_vend')==='No' && val('r_vend_n') ? ' - ' + val('r_vend_n') : ''),
-    '- ID photos approved by the House Manager or SJC: ' + or(val('r_id'),'None'),'',
+    '- ID photos approved by the Personal Assistant or SJC: ' + or(val('r_id'),'None'),'',
     'MAIL AND PACKAGES','- USPS emails sent to Jake: ' + or(val('r_usps'),'0'),'- Packages logged in the thread: ' + or(val('r_pkg'),'0'),'',
     'SYSTEMS','- Cameras, gates, alarms, generator, server room: ' + or(val('r_sys'),'[not entered]') + (val('r_sys')==='Issues' && val('r_sys_n') ? ' - ' + val('r_sys_n') : ''),'',
-    'WORK ORDERS SENT TO THE HOUSE MANAGER','- ' + or(val('r_wo'),'None'),'',
+    'REPAIRS SENT TO THE VENDOR PROJECT MANAGER','- ' + or(val('r_wo'),'None'),'',
     '=== [MB] MALIBU ===','- ' + or(val('m_all'),'Not covered by L4S'),'',
     '=== BOTH HOUSES ===','','NEXT WEEK','- ' + or(val('b_next'),'None'),'','DECISIONS NEEDED','- ' + or(val('b_dec'),'None'),'',
     'Thank you,', or(val('b_name'),'L4S Supervisor')];
